@@ -4,36 +4,29 @@ import html
 import zipfile
 import xml.etree.ElementTree as ET
 
-def extraire_images(html_content):
-    images_xml = ET.Element('images')
-    bouts = html_content.split('<img ')[1:] 
+def extraire_texte(html_content):
+    texte_xml = ET.Element('texte')
     
-    for bout in bouts:
-        src_match = re.search(r'src="([^"]+\.(?:jpg|jpeg))"', bout, re.IGNORECASE)
-        if not src_match:
-            continue
-            
-        url = src_match.group(1)
+    texte_match = re.search(r'<p class="style93">.*?</p>\s*<p[^>]*>(.*?)</td>', html_content, re.DOTALL | re.IGNORECASE)
+    
+    if texte_match:
+        texte_brut = texte_match.group(1)
+        texte_brut = re.sub(r'<div[^>]*>.*?</div>', ' ', texte_brut, flags=re.DOTALL | re.IGNORECASE)
+        texte_brut = re.sub(r'<br\s*/?>', '\n', texte_brut, flags=re.IGNORECASE)
+        texte_brut = re.sub(r'<[^>]+>', ' ', texte_brut)
         
-        if 'drapeau' not in url.lower():
-            legende_brute = bout.split('</div>')[0]
-            legende_brute = re.sub(r'^[^>]*>', '', legende_brute)
-            
-            legende_nette = re.sub(r'<[^>]+>', '|', legende_brute)
-            legende_nette = html.unescape(legende_nette)
-            legende_nette = re.sub(r'\|+', '|', legende_nette)
-            legende_nette = re.sub(r'\s*\|\s*', ' | ', legende_nette).strip(' |')
-            
-            image_xml = ET.SubElement(images_xml, 'image')
-            url_xml = ET.SubElement(image_xml, 'urlImage')
-            url_xml.text = url
-            legende_xml = ET.SubElement(image_xml, 'legendeImage')
-            legende_xml.text = legende_nette if legende_nette else "Aucune légende"
-
-    return images_xml
+        texte_net = html.unescape(texte_brut)
+        texte_net = re.sub(r'[ \t]+', ' ', texte_net)
+        texte_net = re.sub(r'\n\s*\n+', '\n\n', texte_net).strip()
+        
+        texte_xml.text = texte_net
+    else:
+        texte_xml.text = "Texte introuvable"
+        
+    return texte_xml
 
 dossier = "BULLETINS"
-nom_zip = "resultats_xml.zip"
+nom_zip = "resultats_textes.zip"
 
 with zipfile.ZipFile(nom_zip, 'w', zipfile.ZIP_DEFLATED) as zipf:
     for nom_fichier in os.listdir(dossier):
@@ -45,11 +38,12 @@ with zipfile.ZipFile(nom_zip, 'w', zipfile.ZIP_DEFLATED) as zipf:
             with open(chemin_htm, "r", encoding="utf-8", errors="ignore") as f:
                 contenu_html = f.read()
             
-            resultat_xml = extraire_images(contenu_html)
+            document_xml = ET.Element('document')
+            texte_xml = extraire_texte(contenu_html)
+            document_xml.append(texte_xml)
             
-            if len(resultat_xml) > 0:
-                if hasattr(ET, 'indent'):
-                    ET.indent(resultat_xml)
-                
-                xml_str = ET.tostring(resultat_xml, encoding="utf-8", xml_declaration=True)
-                zipf.writestr(nom_xml, xml_str)
+            if hasattr(ET, 'indent'):
+                ET.indent(document_xml)
+            
+            xml_str = ET.tostring(document_xml, encoding="utf-8", xml_declaration=True)
+            zipf.writestr(nom_xml, xml_str)
