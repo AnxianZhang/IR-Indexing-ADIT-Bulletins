@@ -1,0 +1,38 @@
+\documentclass[11pt]{report}
+\usepackage{lib/utc-report-template}
+\usepackage{lib/glossary}
+\usepackage{glossary}
+
+% Meta informations
+\author{CASSAN Pierre-Lô \\
+        ZHANG Anxian}
+\title{Rapport de Projet}
+
+\setcounter{secnumdepth}{2}
+
+
+\begin{document}
+    % Import des macros si besoin
+    \include{lib/macro}
+
+    % Creation de la page de garde
+    \frontpage
+
+    % On commence la numérotation ICI pour séparer la garde du contenu
+    \pagenumbering{arabic}
+
+    % Sommaire
+    \setcounter{tocdepth}{1}
+    \tableofcontents
+
+    % Les parties du rapport
+    \include{parts/Introduction}
+    \include{parts/1-Préparation_corpus}
+    \include{parts/2-Antidictionnaire}
+    \include{parts/Conclusion}
+
+    \cleardoublepage
+    \phantomsection
+    \printglossary[title=Glossaire, toctitle=Glossaire]
+
+\end{document}

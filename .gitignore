@@ -14,9 +14,9 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
+/lib/
 lib64/
-parts/
+/parts/
 sdist/
 var/
 wheels/
@@ -175,6 +175,8 @@ cython_debug/
 #  option (not recommended) you can uncomment the following to ignore the entire idea folder.
 .idea/
 BULLETINS/
+out/
+auxil/
 
 # Abstra
 # Abstra is an AI-powered process automation framework.
