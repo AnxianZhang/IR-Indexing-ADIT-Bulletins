@@ -31,7 +31,17 @@ def extraire_images(html_content):
             legende_xml.text = legende_nette if legende_nette else "Aucune légende"
 
     return images_xml
-
+def extraire_numero_article(html_content):
+    article_xml = ET.Element('article')
+    
+    match = re.search(r'ADIT\s*:\s*</span>\s*<a[^>]*>\s*<span[^>]*>(\d+)', html_content, re.IGNORECASE | re.DOTALL)
+    
+    if match:
+        article_xml.text = match.group(1)
+    else:
+        article_xml.text = "Numéro article introuvable"
+        
+    return article_xml
 dossier = "BULLETINS"
 nom_zip = "resultats_xml.zip"
 
