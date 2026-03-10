@@ -122,6 +122,24 @@ def _retrieve_section_title(file_data):
     return None
 
 
+def _retrieve_sections(file_data):
+    """
+    Retrieve file article from file_data.
+
+    :param file_data: html row data
+    :return:
+    """
+
+    matcher = re.search(
+        r'<span\s+class="style42">\s*([^<]+?)\s*<br\s*/?>', file_data, re.IGNORECASE
+    )
+
+    if matcher:
+        return html.unescape(matcher.group(1).strip())
+
+    return None
+
+
 def parse_all_file_raw_data():
     """
     Transform all needed data from htm file to a dictionary
@@ -139,6 +157,7 @@ def parse_all_file_raw_data():
                 "contact": people_info["contact"],
                 "author": people_info["author"],
                 "title": _retrieve_section_title(raw_data),
+                "section": _retrieve_sections(raw_data),
             }
         )
 
