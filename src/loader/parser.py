@@ -1,0 +1,126 @@
+import html
+import re
+
+from loader import file_reader
+
+
+def _is_identity_info(text):
+    """
+    Filter out non-essential metadata and previously extracted contact info
+
+    :param text: specific string to be checked
+    :return: false if it is related to phone number, email or website
+    """
+
+    text = text.lower()
+    if "tél" in text or "email" in text or "@" in text or "http" in text:
+        return False
+
+    if sum(c.isdigit() for c in text) > 5:
+        return False
+    return True
+
+
+def _retrieve_person(line):
+    # email
+    email_match = re.search(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", line)
+    email = email_match.group(0) if email_match else ""
+
+    # phone number
+    phone_number_match = re.search(r"(\+33\s?\(0\)?\s?[1-9](?:[\s.-]?\d{2}){4})", line)
+    phone_number = phone_number_match.group(1) if phone_number_match else ""
+
+    # website
+    url_match = re.search(r'https?://[^\s<>"]+', line)
+    website = url_match.group(0) if url_match else ""
+
+    parts = [p.strip() for p in "".join(line.split(" : ")[:1]).split(" - ")]
+    cleaned_parts = [p for p in parts if _is_identity_info(p)]
+
+    organisation = ""
+    name = ""
+
+    if len(cleaned_parts) == 1:
+        organisation = cleaned_parts[0]
+    else:
+        # concat the split organisation name
+        organisation = " ".join(cleaned_parts[: len(cleaned_parts) - 1])
+
+    if len(cleaned_parts) > 1 and "http" not in cleaned_parts[len(cleaned_parts) - 1]:
+        name = cleaned_parts[len(cleaned_parts) - 1]
+
+    return {
+        "name": name,
+        "organisation": organisation,
+        "email": email,
+        "phone": phone_number,
+        "website": website,
+    }
+
+
+def _retrieve_people(file_data):
+    """
+    Retrieves people data from file_data, it includes concat and author data
+
+    :param file_data: .html row data
+    :return: list of people data
+    """
+
+    # The first line that is retrieved is always contacts one
+    # therefore the 2e one is systematically the author
+    sections = {"contact": r"contacts?", "author": r"R(&eacute;|é)dacteur?"}
+
+    results = {"author": [], "contact": []}
+
+    for key, pattern in sections.items():
+        block_match = re.search(
+            pattern + r'.*?<p class="style44">.*?</p>',
+            file_data,
+            re.DOTALL | re.IGNORECASE,
+        )
+
+        if block_match:
+            p_match = re.search(
+                r'<p class="style44">.*?</p>', block_match.group(), re.DOTALL
+            )
+
+            if not p_match:
+                continue
+
+            p_block = html.unescape(p_match.group())
+
+            # Normalizes the extracted HTML block by standardizing
+            # separators (replacing whitespace gaps with ' - ') and stripping
+            # all HTML tags for easier parsing.
+            text_only = re.sub(r"\s*:\s*<br\s*/?>\s*-", " - ", p_block)
+            text_only = re.sub(r"<br\s*/?>\s*-", " - ", text_only)
+            text_only = re.sub(r"<br\s*/?>", "\n", text_only)
+            text_only = re.sub(r"<.*?>-", "", text_only).strip()
+            text_only = re.sub(r"<.*?>", "", text_only).strip()
+
+            for line in text_only.split("\n"):
+                results[key].append(_retrieve_person(line))
+
+    return results
+
+
+def parse_all_file_raw_data():
+    """
+    Transform all needed data from htm file to a dictionary
+    :return: parsed htm data
+    """
+
+    all_raw_data = file_reader.get_all_file_data()
+    all_data = []
+
+    for raw_data in all_raw_data:
+        people_info = _retrieve_people(raw_data)
+
+        all_data.append(
+            {
+                "contact": people_info["contact"],
+                "author": people_info["author"],
+            }
+        )
+
+    return all_data
