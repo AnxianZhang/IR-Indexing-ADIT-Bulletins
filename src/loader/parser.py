@@ -104,6 +104,24 @@ def _retrieve_people(file_data):
     return results
 
 
+def _retrieve_section_title(file_data):
+    """
+    Filter out the main title of a html file
+
+    :param file_data: html row data
+    :return: title of the main section
+    """
+
+    matcher = re.search(
+        r'<span\s+class="style17">\s*([^<]+?)\s*</span>', file_data, re.IGNORECASE
+    )
+
+    if matcher:
+        return html.unescape(matcher.group(1).strip())
+
+    return None
+
+
 def parse_all_file_raw_data():
     """
     Transform all needed data from htm file to a dictionary
@@ -120,6 +138,7 @@ def parse_all_file_raw_data():
             {
                 "contact": people_info["contact"],
                 "author": people_info["author"],
+                "title": _retrieve_section_title(raw_data),
             }
         )
 
