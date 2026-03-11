@@ -209,7 +209,23 @@ def _extraire_numero_bulletin(html_content):
     if match:
         return match.group(1)
     return None
-
+def _extraire_texte(html_content):
+    
+    texte_match = re.search(r'<p class="style93">.*?</p>\s*<p[^>]*>(.*?)</td>', html_content, re.DOTALL | re.IGNORECASE)
+    
+    if texte_match:
+        texte_brut = texte_match.group(1)
+        texte_brut = re.sub(r'<div[^>]*>.*?</div>', ' ', texte_brut, flags=re.DOTALL | re.IGNORECASE)
+        texte_brut = re.sub(r'<br\s*/?>', ' ', texte_brut, flags=re.IGNORECASE)
+        texte_brut = re.sub(r'<[^>]+>', ' ', texte_brut)
+        
+        texte_net = html.unescape(texte_brut)
+        texte_net = re.sub(r'[ \t]+', ' ', texte_net)
+        texte_net = re.sub(r'\n\s*\n+', ' ', texte_net).strip()
+        
+        return texte_net
+    return None
+        
 def parse_all_file_raw_data():
     """
     Transform all needed data from htm file to a dictionary
@@ -232,6 +248,7 @@ def parse_all_file_raw_data():
                 "images": _extraire_images(raw_data),
                 "article": _extraire_numero_article(raw_data),
                 "bulletin": _extraire_numero_bulletin(raw_data),
+                "texte": _extraire_texte(raw_data),
             }
         )
 
