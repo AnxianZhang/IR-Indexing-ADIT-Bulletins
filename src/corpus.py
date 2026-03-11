@@ -19,7 +19,7 @@ def create_corpus(article_data_list, output_file="corpus.xml"):
         ET.SubElement(doc, "date").text = str(article_info.get("date", ""))
         ET.SubElement(doc, "rubrique").text = article_info.get("section", "")
         ET.SubElement(doc, "titre").text = article_info.get("title", "")
-        ET.SubElement(doc, "texte").text = article_info.get("texte", "")
+        ET.SubElement(doc, "texte").text = article_info.get("text", "")
 
         # AUTEURS
         ET.SubElement(doc, "auteur").text = article_info.get("author", [])[0].get(

@@ -59,11 +59,11 @@ def _retrieve_person(line):
     }
 
 
-def _retrieve_people(file_data):
+def _retrieve_people(html_content):
     """
-    Retrieves people data from file_data, it includes concat and author data
+    Retrieves people data from html_content, it includes concat and author data
 
-    :param file_data: .html row data
+    :param html_content: .html row data
     :return: list of people data
     """
 
@@ -76,7 +76,7 @@ def _retrieve_people(file_data):
     for key, pattern in sections.items():
         block_match = re.search(
             pattern + r'.*?<p class="style44">.*?</p>',
-            file_data,
+            html_content,
             re.DOTALL | re.IGNORECASE,
         )
 
@@ -105,16 +105,16 @@ def _retrieve_people(file_data):
     return results
 
 
-def _retrieve_section_title(file_data):
+def _retrieve_section_title(html_content):
     """
     Filter out the main title of a html file
 
-    :param file_data: html row data
+    :param html_content: html row data
     :return: title of the main section
     """
 
     matcher = re.search(
-        r'<span\s+class="style17">\s*([^<]+?)\s*</span>', file_data, re.IGNORECASE
+        r'<span\s+class="style17">\s*([^<]+?)\s*</span>', html_content, re.IGNORECASE
     )
 
     if matcher:
@@ -123,16 +123,16 @@ def _retrieve_section_title(file_data):
     return None
 
 
-def _retrieve_sections(file_data):
+def _retrieve_sections(html_content):
     """
-    Retrieve file article from file_data.
+    Retrieve file article from html_content.
 
-    :param file_data: html row data
+    :param html_content: html row data
     :return:
     """
 
     matcher = re.search(
-        r'<span\s+class="style42">\s*([^<]+?)\s*<br\s*/?>', file_data, re.IGNORECASE
+        r'<span\s+class="style42">\s*([^<]+?)\s*<br\s*/?>', html_content, re.IGNORECASE
     )
 
     if matcher:
@@ -141,17 +141,17 @@ def _retrieve_sections(file_data):
     return None
 
 
-def _retrieve_date(file_data):
+def _retrieve_date(html_content):
     """
-    Retrieve file date from file_data and convert it to a date object.
+    Retrieve file date from html_content and convert it to a date object.
     The convertion is deliberate, because we think that it can be useful in the future
 
-    :param file_data: html row data
+    :param html_content: html row data
     :return: datetime object or None
     """
 
     matcher = re.search(
-        r"Origine\s*.*?\(([\d/]+)\)", file_data, re.DOTALL | re.IGNORECASE
+        r"Origine\s*.*?\(([\d/]+)\)", html_content, re.DOTALL | re.IGNORECASE
     )
 
     if matcher:
@@ -167,65 +167,83 @@ def _retrieve_date(file_data):
     return None
 
 
-def _extraire_images(html_content):
-    bouts = html_content.split('<img ')[1:] 
-    liste_images = []
+def _extract_images(html_content):
+    """
+    Extract all images in article if it exist
+
+    :param html_content:
+    :return:
+    """
+
+    bouts = html_content.split("<img ")[1:]
+    images_list = []
     for bout in bouts:
         src_match = re.search(r'src="([^"]+\.(?:jpg|jpeg))"', bout, re.IGNORECASE)
         if not src_match:
             continue
-            
+
         url = src_match.group(1)
-        
-        if 'drapeau' not in url.lower():
-            legende_brute = bout.split('</div>')[0]
-            legende_brute = re.sub(r'^[^>]*>', '', legende_brute)
-            
-            legende_nette = re.sub(r'<[^>]+>', '|', legende_brute)
-            legende_nette = html.unescape(legende_nette)
-            legende_nette = re.sub(r'\|+', '|', legende_nette)
-            legende_nette = re.sub(r'\s*\|\s*', ' | ', legende_nette).strip(' |')
-            
-            liste_images.append({
-                "url": url,
-                "legende": legende_nette if legende_nette else None
-            })
 
-    return liste_images
+        if "drapeau" not in url.lower():
+            raw_legend = bout.split("</div>")[0]
+            raw_legend = re.sub(r"^[^>]*>", "", raw_legend)
+
+            parsed_legend = re.sub(r"<[^>]+>", "|", raw_legend)
+            parsed_legend = html.unescape(parsed_legend)
+            parsed_legend = re.sub(r"\|+", "|", parsed_legend)
+            parsed_legend = re.sub(r"\s*\|\s*", " | ", parsed_legend).strip(" |")
+
+            images_list.append(
+                {"url": url, "legende": parsed_legend if parsed_legend else None}
+            )
+
+    return images_list
 
 
-def _extraire_numero_article(html_content):
-    
-    match = re.search(r'ADIT\s*:\s*</span>\s*<a[^>]*>\s*<span[^>]*>(\d+)', html_content, re.IGNORECASE | re.DOTALL)
-    
+def _extraire_article_number(html_content):
+    match = re.search(
+        r"ADIT\s*:\s*</span>\s*<a[^>]*>\s*<span[^>]*>(\d+)",
+        html_content,
+        re.IGNORECASE | re.DOTALL,
+    )
+
     if match:
         return match.group(1)
-    
+
     return None
-        
-def _extraire_numero_bulletin(html_content):    
-    match = re.search(r'BE France[^\d]*(\d+)', html_content, re.IGNORECASE)
-    
+
+
+def _extraire_bulletin_number(html_content):
+    match = re.search(r"BE France[^\d]*(\d+)", html_content, re.IGNORECASE)
+
     if match:
         return match.group(1)
     return None
-def _extraire_texte(html_content):
-    
-    texte_match = re.search(r'<p class="style93">.*?</p>\s*<p[^>]*>(.*?)</td>', html_content, re.DOTALL | re.IGNORECASE)
-    
-    if texte_match:
-        texte_brut = texte_match.group(1)
-        texte_brut = re.sub(r'<div[^>]*>.*?</div>', ' ', texte_brut, flags=re.DOTALL | re.IGNORECASE)
-        texte_brut = re.sub(r'<br\s*/?>', ' ', texte_brut, flags=re.IGNORECASE)
-        texte_brut = re.sub(r'<[^>]+>', ' ', texte_brut)
-        
-        texte_net = html.unescape(texte_brut)
-        texte_net = re.sub(r'[ \t]+', ' ', texte_net)
-        texte_net = re.sub(r'\n\s*\n+', ' ', texte_net).strip()
-        
-        return texte_net
+
+
+def _extract_text(html_content):
+    matcher = re.search(
+        r'<p class="style93">.*?</p>\s*<p[^>]*>(.*?)</td>',
+        html_content,
+        re.DOTALL | re.IGNORECASE,
+    )
+
+    if matcher:
+        raw_text = matcher.group(1)
+        raw_text = re.sub(
+            r"<div[^>]*>.*?</div>", " ", raw_text, flags=re.DOTALL | re.IGNORECASE
+        )
+        raw_text = re.sub(r"<br\s*/?>", " ", raw_text, flags=re.IGNORECASE)
+        raw_text = re.sub(r"<[^>]+>", " ", raw_text)
+
+        parsed_text = html.unescape(raw_text)
+        parsed_text = re.sub(r"[ \t]+", " ", parsed_text)
+        parsed_text = re.sub(r"\n\s*\n+", " ", parsed_text).strip()
+
+        return parsed_text
     return None
-        
+
+
 def parse_all_file_raw_data():
     """
     Transform all needed data from htm file to a dictionary
@@ -245,10 +263,10 @@ def parse_all_file_raw_data():
                 "title": _retrieve_section_title(raw_data),
                 "section": _retrieve_sections(raw_data),
                 "date": _retrieve_date(raw_data),
-                "images": _extraire_images(raw_data),
-                "article": _extraire_numero_article(raw_data),
-                "bulletin": _extraire_numero_bulletin(raw_data),
-                "texte": _extraire_texte(raw_data),
+                "images": _extract_images(raw_data),
+                "article": _extraire_article_number(raw_data),
+                "bulletin": _extraire_bulletin_number(raw_data),
+                "text": _extract_text(raw_data),
             }
         )
 
