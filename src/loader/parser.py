@@ -169,10 +169,10 @@ def _retrieve_date(html_content):
 
 def _extract_images(html_content):
     """
-    Extract all images in article if it exist
+    Extract all images in article if it exists
 
     :param html_content:
-    :return:
+    :return: list of images
     """
 
     bouts = html_content.split("<img ")[1:]
@@ -200,7 +200,14 @@ def _extract_images(html_content):
     return images_list
 
 
-def _extraire_article_number(html_content):
+def _extract_article_number(html_content):
+    """
+    Extract article number from html content.
+
+    :param html_content:
+    :return: the number of the article
+    """
+
     match = re.search(
         r"ADIT\s*:\s*</span>\s*<a[^>]*>\s*<span[^>]*>(\d+)",
         html_content,
@@ -213,7 +220,14 @@ def _extraire_article_number(html_content):
     return None
 
 
-def _extraire_bulletin_number(html_content):
+def _extract_bulletin_number(html_content):
+    """
+    Extract bulletin number from html content.
+
+    :param html_content:
+    :return: the number of bulletin
+    """
+
     match = re.search(r"BE France[^\d]*(\d+)", html_content, re.IGNORECASE)
 
     if match:
@@ -222,6 +236,13 @@ def _extraire_bulletin_number(html_content):
 
 
 def _extract_text(html_content):
+    """
+    Extract text from html content
+
+    :param html_content:
+    :return: all text within the article
+    """
+
     matcher = re.search(
         r'<p class="style93">.*?</p>\s*<p[^>]*>(.*?)</td>',
         html_content,
@@ -264,8 +285,8 @@ def parse_all_file_raw_data():
                 "section": _retrieve_sections(raw_data),
                 "date": _retrieve_date(raw_data),
                 "images": _extract_images(raw_data),
-                "article": _extraire_article_number(raw_data),
-                "bulletin": _extraire_bulletin_number(raw_data),
+                "article": _extract_article_number(raw_data),
+                "bulletin": _extract_bulletin_number(raw_data),
                 "text": _extract_text(raw_data),
             }
         )
