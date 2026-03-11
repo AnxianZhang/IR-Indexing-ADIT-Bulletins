@@ -1,14 +1,16 @@
 import os
 
+import common.constants as C
 
-def get_file_data(file_name):
+
+def get_file_data(path):
     """
     Get the whole provided file content.
 
     :return: data of the specified file
     """
 
-    with open("BULLETINS/" + file_name, "r", encoding="utf-8") as file:
+    with open(path, "r", encoding="utf-8") as file:
         return file.read()
 
 
@@ -20,7 +22,7 @@ def get_all_file_data():
     """
 
     data = []
-    for file in os.listdir("BULLETINS"):
+    for file in os.listdir(C.INPUT_DIR):
         if file.endswith(".htm"):
-            data.append(get_file_data(file))
+            data.append(get_file_data(C.INPUT_DIR + file))
     return data

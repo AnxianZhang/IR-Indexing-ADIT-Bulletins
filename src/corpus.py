@@ -1,12 +1,14 @@
+import os
 import xml.etree.ElementTree as ET
 
+import common.constants as C
 
-def create_corpus(article_data_list, output_file="corpus.xml"):
+
+def create_corpus(article_data_list):
     """
     Create the corpus XML file, the default output fil is 'corpus.xml'
 
     :param article_data_list: the list of html data that have been parsed
-    :param output_file: name of the generated corpus file
     """
 
     root = ET.Element("corpus")
@@ -46,4 +48,8 @@ def create_corpus(article_data_list, output_file="corpus.xml"):
 
     tree = ET.ElementTree(root)
     ET.indent(tree)
-    tree.write("out/" + output_file, encoding="utf-8", xml_declaration=True)
+
+    if not os.path.exists(C.OUTPUT_DIR):
+        os.mkdir(C.OUTPUT_DIR)
+
+    tree.write(C.CORPUS_FILE, encoding="utf-8", xml_declaration=True)
