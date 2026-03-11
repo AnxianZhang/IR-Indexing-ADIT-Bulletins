@@ -203,6 +203,12 @@ def _extraire_numero_article(html_content):
     
     return None
         
+def _extraire_numero_bulletin(html_content):    
+    match = re.search(r'BE France[^\d]*(\d+)', html_content, re.IGNORECASE)
+    
+    if match:
+        return match.group(1)
+    return None
 
 def parse_all_file_raw_data():
     """
@@ -225,6 +231,7 @@ def parse_all_file_raw_data():
                 "date": _retrieve_date(raw_data),
                 "images": _extraire_images(raw_data),
                 "article": _extraire_numero_article(raw_data),
+                "bulletin": _extraire_numero_bulletin(raw_data),
             }
         )
 
