@@ -1,9 +1,42 @@
-﻿import math
+import math
 import os
+from collections import Counter
+import re
 
 import common.constants as C
 import loader.stop_word_parser as swp
 import loader.xlm_parser as xlmp
+
+
+def _token(xml_content, output_file):
+    racine = ET.fromstring(xml_content)
+
+    with open(output_file, 'w', encoding='utf-8') as f:
+        for doc in racine.findall('document'):
+            article_id = doc.findtext('article', default='').strip()
+            title = doc.findtext('titre', default='')
+            texte = doc.findtext('texte', default='')
+
+            words = re.findall(r'\b[a-zàâçéèêëîïôûùüÿñ]+\b', f"{title} {texte}".lower())
+
+            for word in words:
+                f.write(f"{article_id}\t{word}\n")
+
+
+def _calcul_tf(fichier_tokens, output_file):
+    comptages = Counter()
+
+    with open(fichier_tokens, 'r', encoding='utf-8') as f:
+        for ligne in f:
+            parts = ligne.strip().split('\t')
+            if len(parts) == 2:
+                comptages[(parts[0], parts[1])] += 1
+
+    with open(output_file, 'w', encoding='utf-8') as f:
+        for (doc_id, word), tf_brut in comptages.items():
+            f.write(f"{doc_id}\t{word}\t{tf_brut}\n")
+
+
 
 
 def _generate_idf_score():
