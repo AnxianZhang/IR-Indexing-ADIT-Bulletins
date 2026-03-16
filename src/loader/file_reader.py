@@ -13,16 +13,16 @@ def get_file_data(path):
     with open(path, "r", encoding="utf-8") as file:
         return file.read()
 
+
 def get_corpus_out_xml_files():
     """
     Get the whole provided file content from the corpus.xml file.
 
-    :return: content of the corpus 
+    :return: content of the corpus
     """
 
     with open("out/" + "corpus.xml", "r", encoding="utf-8") as file:
         return file.read()
-
 
 
 def get_all_file_data():

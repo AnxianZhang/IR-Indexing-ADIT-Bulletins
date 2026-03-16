@@ -1,4 +1,5 @@
 ﻿from collections import defaultdict
+
 import common.constants as C
 
 
@@ -38,6 +39,24 @@ class StopWordParser:
                 self._process_row(data, item)
 
         return data
+
+
+class TermFrequencyBuilder(StopWordParser):
+    """
+    Calculate the frequency of each term for each document
+    """
+
+    def __init__(self):
+        super().__init__(C.TOKEN_FILE)
+
+    def _initialize_data(self):
+        return defaultdict(int)
+
+    def _process_row(self, data, item):
+        if len(item) >= 2:
+            doc_id = item[0]
+            word = item[1]
+            data[(doc_id, word)] += 1
 
 
 class TokenFrequencyInOneDocument(StopWordParser):

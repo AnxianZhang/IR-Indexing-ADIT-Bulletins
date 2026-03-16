@@ -1,6 +1,5 @@
 import math
 import os
-from collections import Counter
 import re
 
 import common.constants as C
@@ -8,43 +7,45 @@ import loader.stop_word_parser as swp
 import loader.xlm_parser as xlmp
 
 
-def _token(xml_content, output_file):
-    racine = ET.fromstring(xml_content)
+def _extract_token(corpus):
+    """
+    Extract tokens from a corpus :
+        - accents and punctuation, are removed
+        - uppercase are replaced in lowercase
 
-    with open(output_file, 'w', encoding='utf-8') as f:
-        for doc in racine.findall('document'):
-            article_id = doc.findtext('article', default='').strip()
-            title = doc.findtext('titre', default='')
-            texte = doc.findtext('texte', default='')
+    :param corpus: corpus
+    """
 
-            words = re.findall(r'\b[a-zàâçéèêëîïôûùüÿñ]+\b', f"{title} {texte}".lower())
+    with open(C.TOKEN_FILE, "w", encoding="utf-8") as f:
+        for doc in corpus.get("document", []):
+            article_id = doc.get("article", "").strip()
+            title = doc.get("titre", "")
+            text = doc.get("texte", "")
+
+            words = re.findall(r"\b[a-zàâçéèêëîïôûùüÿñ]+\b", f"{title} {text}".lower())
 
             for word in words:
                 f.write(f"{article_id}\t{word}\n")
 
 
-def _calcul_tf(fichier_tokens, output_file):
-    comptages = Counter()
+def _calcul_tf():
+    """
+    Calculate token frequencies using the Template Method class
+    """
 
-    with open(fichier_tokens, 'r', encoding='utf-8') as f:
-        for ligne in f:
-            parts = ligne.strip().split('\t')
-            if len(parts) == 2:
-                comptages[(parts[0], parts[1])] += 1
+    tf_builder = swp.TermFrequencyBuilder()
+    counter = tf_builder.get_data()
 
-    with open(output_file, 'w', encoding='utf-8') as f:
-        for (doc_id, word), tf_brut in comptages.items():
-            f.write(f"{doc_id}\t{word}\t{tf_brut}\n")
-
+    with open(C.TF_FILE, "w", encoding="utf-8") as f:
+        for (doc_id, word), count in counter.items():
+            f.write(f"{doc_id}\t{word}\t{count}\n")
 
 
-
-def _generate_idf_score():
+def _generate_idf_score(corpus):
     """
     Generate a file that contains token and its idf
     """
 
-    corpus = xlmp.get_corpus_data()
     N = len(corpus["document"])
     df = swp.TokenFrequencyInOneDocument().get_data()
 
@@ -75,7 +76,9 @@ def _generate_tfidf_scores():
 
 
 def segment():
-    # 1. extract token
-    # 2. tf
-    _generate_idf_score()
+    corpus = xlmp.get_corpus_data()
+
+    _extract_token(corpus)
+    _calcul_tf()
+    _generate_idf_score(corpus)
     _generate_tfidf_scores()
