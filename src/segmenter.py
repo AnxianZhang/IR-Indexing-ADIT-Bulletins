@@ -2,8 +2,8 @@
 import os
 
 import common.constants as C
-from loader import stop_word_parser
-from loader import xlm_parser
+import loader.stop_word_parser as swp
+import loader.xlm_parser as xlmp
 
 
 def _generate_idf_score():
@@ -11,9 +11,9 @@ def _generate_idf_score():
     Generate a file that contains token and its idf
     """
 
-    corpus = xlm_parser.get_corpus_data()
+    corpus = xlmp.get_corpus_data()
     N = len(corpus["document"])
-    df = stop_word_parser.construct_document_frequency()
+    df = swp.TokenFrequencyInOneDocument().get_data()
 
     if not os.path.exists(C.OUTPUT_DIR):
         os.mkdir(C.OUTPUT_DIR)
@@ -29,7 +29,7 @@ def _generate_tfidf_scores():
     Generate a file that contains token and its tfidf
     """
 
-    idf = stop_word_parser.get_idf_data()
+    idf = swp.IdfData().get_data()
 
     with open(C.TF_FILE, "r", encoding="utf-8") as file, open(
         C.TFIDF_FILE, "w", encoding="utf-8"

@@ -2,47 +2,79 @@
 import common.constants as C
 
 
-def construct_document_frequency():
+# pylint: disable=too-few-public-methods
+# it is disabled, because we use template methode.
+class StopWordParser:
+    def __init__(self, file_name):
+        self.__file_name = file_name
+
+    def _initialize_data(self):
+        raise NotImplementedError(
+            "Sub class of StopWordParser should implement initialize_data method"
+        )
+
+    def _process_row(self, data, item):
+        raise NotImplementedError(
+            "Sub class of StopWordParser should implement process_row method"
+        )
+
+    def get_data(self):
+        """
+        Generic algorithme to retrieve TSV data and then parse the data
+        :return: parsed data
+        """
+
+        data = self._initialize_data()
+
+        with open(self.__file_name, "r", encoding="utf-8") as file:
+            for line in file:
+                line = line.strip()
+
+                # skipping empty lines if exist
+                if not line:
+                    continue
+
+                item = line.split("\t")
+                self._process_row(data, item)
+
+        return data
+
+
+class TokenFrequencyInOneDocument(StopWordParser):
     """
     Constructs the number of documents in which the token t appears
-
-    :return: dict with key as token and value as document frequency
     """
 
-    # add 0 as default value
-    df = defaultdict(int)
+    def __init__(self):
+        super().__init__(C.TF_FILE)
 
-    with open(C.TF_FILE, "r", encoding="utf-8") as file:
-        for line in file:
-            line = line.strip()
+    def _initialize_data(self):
+        return defaultdict(int)
 
-            # skipping empty lines if exist
-            if not line:
-                continue
-
-            item = line.split("\t")
-            df[item[1]] += 1
-
-    return dict(df)
+    def _process_row(self, data, item):
+        data[item[1]] += 1
 
 
-def get_idf_data():
+class TokenFrequencyInAllDocuments(TokenFrequencyInOneDocument):
+    """
+    Calculate the total iteration of a token in all documents
+    """
+
+    def _process_row(self, data, item):
+        if len(item) >= 3:
+            data[item[1]] += int(item[2])
+
+
+class IdfData(StopWordParser):
     """
     Retrieve idf file data and put it into a dict
-
-    :return: the corresponding idf dict
     """
 
-    idf = defaultdict(float)
+    def __init__(self):
+        super().__init__(C.IDF_FILE)
 
-    with open(C.IDF_FILE, "r", encoding="utf-8") as file:
-        for line in file:
-            line = line.strip()
+    def _initialize_data(self):
+        return defaultdict(float)
 
-            if not line:
-                continue
-
-            item = line.split("\t")
-            idf[item[0]] = float(item[1])
-
-    return idf
+    def _process_row(self, data, item):
+        data[item[0]] = float(item[1])
