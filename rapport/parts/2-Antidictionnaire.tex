@@ -1,17 +1,140 @@
-\chapter{Anti-dictionnaire}
-%intro / transition
-    \lipsum[1]
+\chapter*{Anti-dictionnaire}
 
-\section{Création des scripts}
-\begin{itemize}
-    \item segmente :
-    \item substitue :
-\end{itemize}
-    
-\section{Étapes de création de l'anti-dictionnaire}
-    \begin{enumerate}
-        \item Étape 1 \ldots
-        \item Étape 2 \ldots
-        \item Étape 3 \ldots
-        \item \ldots
-    \end{enumerate}
+% Introduction / Transition
+Cette section a pour but de réaliser une analyse statistique du corpus généré précédemment, en utilisant les différents outils étudiés en cours.
+Nous allons notamment effectuer la tokenisation, calculer la fréquence d'apparition des termes, évaluer le poids des termes rares, ainsi que la pondération par TF-IDF.
+Ces calculs ou extractions nous aideront au final à prendre une décision sur le seuil où les tokens seront affectés à un \gls{anti-dictionnaire}.
+
+
+\section{Choix de l'unité documentaire}\label{sec:choix-de-l'unite-documentaire}
+
+Afin d'effectuer le calcul du coefficient TF-IDF, le choix de l'unité documentaire est fondamental.
+Nous avons opté pour l'article plutôt que le bulletin dans son ensemble.
+
+Un bulletin électronique de l'ADIT est une compilation d'articles traitant de sujets technologiques ou scientifiques variés.
+Si le bulletin était choisi comme unité documentaire globale, le vocabulaire de thématiques totalement distinctes se retrouverait mélangé au sein d'un même ensemble.
+La fréquence d'un terme perdrait alors sa pertinence : un mot pourrait apparaître de nombreuses fois par coïncidence dans plusieurs articles sans aucun lien sémantique entre eux.
+
+En choisissant l'article, on garantit une plus grande cohésion sémantique puisque le vocabulaire extrait concerne un sujet précis et unique.
+Cela permet de s'assurer que les calculs de fréquence (TF) et de rareté (IDF) reflètent le véritable poids informationnel d'un mot pour une thématique donnée, rendant l'indexation plus précise et pertinente pour l'utilisateur.
+
+
+\section{Création des scripts}\label{sec:creation-des-scripts}
+
+\subsection{Segmentation}\label{subsec:segmentation}
+Cette fonction de segmentation, nommée \texttt{segment()} dans le code, regroupe l'ensemble des instructions permettant la génération des différents indicateurs nécessaires à l'analyse statistique globale du corpus.
+
+\subsubsection{Tokenisation}
+La première étape du traitement, réalisée via la fonction \texttt{\_extract\_token()}, consiste à extraire le texte brut de chaque article, incluant les titres et les contenus, à partir du fichier XML structuré.
+Une expression régulière est appliquée pour isoler les suites de caractères alphabétiques, incluant les spécificités
+de la langue française comme les accents, tout en excluant la majorité des ponctuations et les chiffres.
+\begin{tcolorbox}[colback=grisClairUTC!20, colframe=grisUTC, title=Regex - Tokenisation]
+    \verb|\b[a-zàâçéèêëîïôûùüÿñ]+\b|
+\end{tcolorbox}
+Le résultat est stocké dans le fichier \texttt{tokens.tsv}, lequel associe chaque identifiant d'article aux tokens correspondants sous forme de colonnes.
+
+\subsubsection{Fréquence d'apparition des termes}
+Également appelée Term Frequency (TF) et implémentée par la fonction \texttt{\_calcul\_tf()}, cette étape décompte les occurrences de chaque token au sein de son unité documentaire.
+Les résultats sont sauvegardés dans le fichier \texttt{tf.tsv} sous la forme de trois colonnes séparées par des tabulations : l'identifiant du document, le token, et sa fréquence brute.
+
+\subsubsection{Poids des termes rares}
+Le poids des termes rares correspond à l'IDF (Inverse Document Frequency), calculé par la fonction
+\texttt{\_generate\_idf\_score()}.
+Cette mesure permet d'évaluer la pertinence d'un terme en fonction de sa répartition dans l'ensemble du corpus, afin de pénaliser les mots trop fréquents qui n'apportent que peu de distinction sémantique.
+Le score obtenu est inversement proportionnel au nombre de documents contenant le terme, mettant ainsi en valeur les mots spécifiques à certaines thématiques.
+Le fichier généré contenant les poids des termes est \texttt{idf.tsv}
+
+\subsubsection{Pondération}
+La pondération, implémentée dans la fonction \texttt{\_generate\_tfidf\_scores}, combine les mesures précédentes pour attribuer un score final à chaque couple mot-document.
+En multipliant la fréquence locale (TF) par la rareté globale (IDF), cette méthode permet d'isoler les termes les plus représentatifs de chaque article tout en neutralisant le bruit linguistique.
+Ce calcul constitue la base de notre analyse pour identifier les mots à forte valeur informative et ceux devant être écartés.
+Nous stockerons alors : l'article du terme, le terme et le produit $tf \times idf$, dons les informations sont
+générer dans fichier \texttt{tfidf.tsv}
+
+
+\section{Détermination de l'anti-dictionnaire}\label{sec:determination-de-l-anti-dictionnaire}
+Une fois l'ensemble des fichiers générés, nous avons analysé leur pertinence respective afin d'identifier les données les plus significatives pour l'analyse statistique et la construction de l'index.
+
+\paragraph{tokens.tsv :}
+Ce fichier constitue une étape intermédiaire brute.
+Bien qu'essentiel à la chaîne de traitement, il ne permet pas d'extraire de tendances directement, car il se contente de lister chaque occurrence de mot sans agrégation préalable.
+
+\paragraph{tf.tsv :}
+L'analyse des données contenues dans ce fichier permet d'observer une distribution conforme à la loi de Zipf : une minorité de mots, tels que les déterminants, les prépositions ou les conjonctions, s'accapare la majorité des occurrences totales.
+Ces termes se situent dans la zone supérieure gauche de la distribution représentée dans la figure \ref{fig:zipfD}.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.85\textwidth]{assets/zipf_raw_distribution}
+    \caption{Distribution des tokens issus du corpus de l'ADIT}
+    \label{fig:zipfD}
+\end{figure}
+
+Ces mots, bien que très fréquents, possèdent un pouvoir de discrimination quasi nul.
+Ils apparaissent dans la quasi-totalité des documents et ne permettent pas de distinguer une thématique d'une autre.
+C'est l'observation de ce sommet de la distribution qui nous permet d'isoler les candidats prioritaires pour l'anti-dictionnaire.
+
+\newpage
+
+\paragraph{idf.tsv :}
+La construction de l'index inversé permet de faire ressortir les termes rares en augmentant leur importance relative.
+Cette étape évite que les termes fréquents ne pèsent trop lourdement dans l'analyse, car la fréquence brute d'apparition ne rime pas nécessairement avec la pertinence sémantique.
+
+La formule de l'idf pour un terme $i$ est définie telle que :
+\[idf_{i} = \log_{10}\left(\frac{N}{df_{i}}\right)\]
+
+Si l'on applique cette formule au token "de" par exemple, nous constatons qu'il apparaît dans un nombre de documents si élevé que son score $idf_{i}$ est égal à zéro.
+À l'inverse, un terme rare tel que "honorer", qui n'apparaît qu'une seule fois dans l'ensemble des documents, obtient un score $idf_{i}$ d'environ $2,51$.
+
+Cette différence d'échelle permet de séparer numériquement le bruit linguistique des termes porteurs de contenu.
+L'analyse de ces scores confirme que les mots situés sous le seuil de signification minimale sont les candidats idéaux pour l'anti-dictionnaire.
+
+\paragraph{tfidf.tsv}
+Le produit entre le TF et l'IDF est une mesure statistique utilisée pour évaluer l'importance d'un mot dans un document par rapport à l'ensemble du corpus.
+Nous avons analysé les informations fournies par ce score en produisant une distribution des scores TF-IDF visible
+dans la figure \ref{fig:tfidf_hist}, ainsi qu'une visualisation de la répartition de l'importance des mots via l'histogramme qui dans la figure \ref{fig:tfidf_hist}.
+
+
+\begin{figure}[H]
+    \centering
+    \begin{floatrow}
+        \ffigbox[\FBwidth]{
+            \includegraphics[width=0.45\textwidth]{assets/tfidf_plot}
+        }{
+            \caption{Distribution des scores}
+            \label{fig:tfidf_plot}
+        }
+        \hfill
+        \ffigbox[\FBwidth]{
+            \includegraphics[width=0.45\textwidth]{assets/tfidf_hist}
+        }{
+            \caption{Répartition de l'importance}
+            \label{fig:tfidf_hist}
+        }
+    \end{floatrow}
+\end{figure}
+
+
+\paragraph{Prise de décision}
+L'analyse de ces schémas permet de déduire que le produit TF-IDF nous inciterait à placer plus de 90 \% des mots dans l'anti-dictionnaire.
+Cependant, nous n'allons pas utiliser cet indicateur, mais plutôt directement l'IDF, car nous assumons que l'on supprimerait une trop grande majorité de données.
+
+L'action principale consiste à supprimer les termes dont l'IDF est trop faible (proche de 0), car ils n'apportent aucune information discriminante pour caractériser un document.
+Le seuil choisi est de \textbf{0,55} afin de prendre en compte les déterminants tels que \texttt{une}, \texttt{un}
+ou \texttt{déjà}, qui se trouvent aux alentours de cette limite définie.
+
+Parallèlement, nous filtrons les mots qui ont un taux d'apparition trop faible.
+Nous avons choisi de ne retirer que les termes possédant \textbf{une à deux itération}
+l'ensemble du corpus, car nos documents se basent sur des articles précis.
+
+\subsection{Substitution}\label{subsec:substitution}
+L'ensemble des termes remplissant les deux conditions ci-dessus sera placé dans notre anti-dictionnaire pour épurer l'index des mots de liaison.
+Cette démarche permet de ne conserver que les termes qui portent réellement le sens du contenu.
+Une fois la suppression effectuée, nous avons tracé un nouveau nuage de points (figure \ref{fig:zipfSD}) afin de visualiser les différents tokens qui ont été retirés du corpus initial.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{assets/zipf_superposed_distribution}
+    \caption{Répartition de l'importance des mots après filtrage}
+    \label{fig:zipfSD}
+\end{figure}
