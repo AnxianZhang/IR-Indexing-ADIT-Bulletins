@@ -7,7 +7,7 @@ import loader.stop_word_parser as swp
 import loader.xlm_parser as xlmp
 
 
-def _build_stop_words(threshold=0.50, min_count=1):
+def _build_stop_words(threshold=0.55, min_count=1):
     """
     Build a set of stop words from idf file where it is lower
     than the threshold of min_count

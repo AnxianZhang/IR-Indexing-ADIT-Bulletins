@@ -97,3 +97,18 @@ class IdfData(StopWordParser):
 
     def _process_row(self, data, item):
         data[item[0]] = float(item[1])
+
+
+class TfIdfData(StopWordParser):
+    """
+    Retrieve tf-idf file data and put it into a dict
+    """
+
+    def __init__(self):
+        super().__init__(C.TFIDF_FILE)
+
+    def _initialize_data(self):
+        return defaultdict(float)
+
+    def _process_row(self, data, item):
+        data[(item[0], item[1])] = float(item[2])

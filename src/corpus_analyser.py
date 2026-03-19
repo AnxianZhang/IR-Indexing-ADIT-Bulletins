@@ -158,9 +158,43 @@ def _generate_corpus_zipf_mandelbrot_distribution():
     plt.close()
 
 
+def _plot_tfidf_distribution():
+    """
+    Reads the TF-IDF file and plots the distribution of scores.
+    Expected format: doc_id  word  score
+    """
+
+    tfidf_data = swp.TfIdfData().get_data()
+    scores = [score for score in tfidf_data.values() if score > 0]
+
+    if not scores:
+        print("No scores greater than 0 found. Please check your IDF calculations.")
+        return
+
+    scores.sort(reverse=True)
+
+    plt.figure(figsize=(10, 6))
+    plt.plot(scores, color="purple", alpha=0.7)
+    plt.title("TF-IDF Score Distribution (Word Significance)")
+    plt.xlabel("Words (sorted by importance)")
+    plt.ylabel("TF-IDF Score")
+    plt.grid(True, alpha=0.3)
+    plt.savefig(C.TFIDF_PLOT, dpi=300)
+    plt.close()
+
+    plt.figure(figsize=(10, 6))
+    plt.hist(scores, bins=50, color="skyblue", edgecolor="black")
+    plt.title("Word Importance Distribution (Histogram)")
+    plt.xlabel("TF-IDF Score")
+    plt.ylabel("Number of Words")
+    plt.savefig(C.TFIDF_HIST, dpi=300)
+    plt.close()
+
+
 def generate_statistics():
     """
     Function use to generate any statistics.
     """
 
     _generate_corpus_zipf_mandelbrot_distribution()
+    _plot_tfidf_distribution()
