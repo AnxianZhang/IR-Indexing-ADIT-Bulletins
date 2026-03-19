@@ -1,55 +1,136 @@
 import os
+import re
 import xml.etree.ElementTree as ET
 
 import common.constants as C
+import loader.stop_word_parser as swp
+import loader.xlm_parser as xlmp
 
 
-def create_corpus(article_data_list):
+def _build_stop_words(threshold=0.50, min_count=1):
     """
-    Create the corpus XML file, the default output fil is 'corpus.xml'
-
-    :param article_data_list: the list of html data that have been parsed
+    Build a set of stop words from idf file where it is lower
+    than the threshold of min_count
     """
 
+    global_frequency = swp.TokenFrequencyInAllDocuments().get_data()
+    stop_words = []
+
+    with open(C.IDF_FILE, "r", encoding="utf-8") as f:
+        for line in f:
+            word, freq = line.strip().split("\t")
+            if float(freq) <= threshold or global_frequency[word] <= min_count:
+                stop_words.append(word)
+
+    return stop_words
+
+
+def _substitute(text, stop_words):
+    """
+    Remove all word in the provided text that are not in stop_words
+    """
+
+    words = re.findall(r"\b[a-zA-Zàâçéèêëîïôûùüÿñ-]+\b", text)
+
+    stop_words_set = set(stop_words)
+    filtered_words = [w for w in words if w not in stop_words_set]
+
+    return " ".join(filtered_words)
+
+
+def _create_xml_element(parent, tag, text):
+    """
+    Helper function for creating an XML element
+    """
+
+    elem = ET.SubElement(parent, tag)
+    elem.text = str(text) if text is not None else ""
+    return elem
+
+
+def _handle_xml_images(parent, raw_images):
+    """
+    Normalizes and appends image elements to the XML document.
+    """
+
+    img_root = ET.SubElement(parent, "images")
+
+    if raw_images is None:
+        raw_images = []
+
+    if isinstance(raw_images, list):
+        processed = [i.get("image", i) for i in raw_images if i is not None]
+    elif isinstance(raw_images, dict):
+        sub = raw_images.get("image")
+        if sub is None:
+            processed = []
+        else:
+            processed = sub if isinstance(sub, list) else [sub]
+    else:
+        processed = []
+
+    for img in processed:
+        if isinstance(img, dict):
+            i_elem = ET.SubElement(img_root, "image")
+            _create_xml_element(i_elem, "urlImage", img.get("urlImage", ""))
+            _create_xml_element(i_elem, "legendeImage", img.get("legendeImage", ""))
+
+
+def generate_filtered_corpus():
+    """
+    Generate corpus without stop words.
+    """
+
+    stop_words = _build_stop_words()
+
+    corpus = xlmp.get_corpus_data()
+    for doc in corpus.get("document", []):
+        doc["titre"] = _substitute(doc["titre"], stop_words)
+        doc["texte"] = _substitute(doc["texte"], stop_words)
+
+    _build_xml_root(corpus.get("document", []), C.FILTERED_CORPUS_FILE)
+
+
+def _build_xml_root(data_list, file_name):
+    """
+    Constructs a structured XML corpus from a list of document dictionaries
+    while normalizing inconsistent nested data structures like contacts and images.
+    """
     root = ET.Element("corpus")
 
-    for article_info in article_data_list:
+    for info in data_list:
         doc = ET.SubElement(root, "document")
 
-        ET.SubElement(doc, "article").text = article_info.get("article", "")
-        ET.SubElement(doc, "bulletin").text = article_info.get("bulletin", "")
-        ET.SubElement(doc, "date").text = str(article_info.get("date", ""))
-        ET.SubElement(doc, "rubrique").text = article_info.get("section", "")
-        ET.SubElement(doc, "titre").text = article_info.get("title", "")
-        ET.SubElement(doc, "texte").text = article_info.get("text", "")
+        # Champs simples
+        fields = ["article", "bulletin", "date", "rubrique", "titre", "texte", "auteur"]
+        for field in fields:
+            _create_xml_element(doc, field, info.get(field, ""))
 
-        # AUTEURS
-        ET.SubElement(doc, "auteur").text = article_info.get("author", [])[0].get(
-            "name", ""
-        )
-
-        # CONTACTS
-        for contact in article_info.get("contact", []):
-            contact_elem = ET.SubElement(doc, "contact")
-            ET.SubElement(contact_elem, "nom").text = contact.get("name", "")
-            ET.SubElement(contact_elem, "organisation").text = contact.get(
-                "organisation", ""
-            )
-            ET.SubElement(contact_elem, "email").text = contact.get("email", "")
-            ET.SubElement(contact_elem, "telephone").text = contact.get("phone", "")
-            ET.SubElement(contact_elem, "site").text = contact.get("website", "")
-
-        # IMG
-        images_elem = ET.SubElement(doc, "images")
-        for img in article_info.get("images", []):
-            img_elem = ET.SubElement(images_elem, "image")
-            ET.SubElement(img_elem, "urlImage").text = img.get("url", "")
-            ET.SubElement(img_elem, "legendeImage").text = img.get("legende", "")
-
-    tree = ET.ElementTree(root)
-    ET.indent(tree)
+        # Extraction des logiques complexes
+        _handle_xml_contacts(doc, info.get("contact", []))
+        _handle_xml_images(doc, info.get("images", []))
 
     if not os.path.exists(C.OUTPUT_DIR):
         os.mkdir(C.OUTPUT_DIR)
 
-    tree.write(C.CORPUS_FILE, encoding="utf-8", xml_declaration=True)
+    tree = ET.ElementTree(root)
+    ET.indent(tree)
+    tree.write(file_name, encoding="utf-8", xml_declaration=True)
+
+
+def _handle_xml_contacts(parent, contacts):
+    """Normalizes and appends contact elements to the XML document."""
+    if isinstance(contacts, dict):
+        contacts = [contacts]
+    for c in contacts:
+        c_elem = ET.SubElement(parent, "contact")
+        for field in ["nom", "organisation", "email", "telephone", "site"]:
+            _create_xml_element(c_elem, field, c.get(field, ""))
+
+
+def create_corpus(article_data_list):
+    """
+    Create the corpus XML file
+    """
+
+    _build_xml_root(article_data_list, C.CORPUS_FILE)

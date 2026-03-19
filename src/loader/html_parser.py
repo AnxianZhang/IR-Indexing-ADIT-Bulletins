@@ -23,6 +23,10 @@ def _is_identity_info(text):
 
 
 def _retrieve_person(line):
+    """
+    Retrieve the data of a person, if it exists
+    """
+
     # email
     email_match = re.search(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", line)
     email = email_match.group(0) if email_match else ""
@@ -51,11 +55,11 @@ def _retrieve_person(line):
         name = cleaned_parts[len(cleaned_parts) - 1]
 
     return {
-        "name": name,
+        "nom": name,
         "organisation": organisation,
         "email": email,
-        "phone": phone_number,
-        "website": website,
+        "telephone": phone_number,
+        "site": website,
     }
 
 
@@ -194,7 +198,10 @@ def _extract_images(html_content):
             parsed_legend = re.sub(r"\s*\|\s*", " | ", parsed_legend).strip(" |")
 
             images_list.append(
-                {"url": url, "legende": parsed_legend if parsed_legend else None}
+                {
+                    "urlImage": url,
+                    "legendeImage": parsed_legend if parsed_legend else None,
+                }
             )
 
     return images_list
@@ -280,14 +287,14 @@ def parse_all_file_raw_data():
         all_data.append(
             {
                 "contact": people_info["contact"],
-                "author": people_info["author"],
-                "title": _retrieve_section_title(raw_data),
-                "section": _retrieve_sections(raw_data),
+                "auteur": people_info["author"][0]["nom"],
+                "titre": _retrieve_section_title(raw_data),
+                "rubrique": _retrieve_sections(raw_data),
                 "date": _retrieve_date(raw_data),
                 "images": _extract_images(raw_data),
                 "article": _extract_article_number(raw_data),
                 "bulletin": _extract_bulletin_number(raw_data),
-                "text": _extract_text(raw_data),
+                "texte": _extract_text(raw_data),
             }
         )
 
