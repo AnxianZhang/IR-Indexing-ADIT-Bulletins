@@ -70,12 +70,35 @@ def _handle_filtered_corpus_anomaly(data, filtered_counts, dict_ranks):
     return f_ranks_anomalies, f_freqs_anomalies
 
 
+def _save_individual_plot(rank_and_freq, color, label, filename, title):
+    """
+    save a single scatter plot.
+    """
+
+    ranks, freqs = rank_and_freq
+
+    plt.figure(figsize=(12, 7))
+    plt.loglog(ranks, freqs, ".", color=color, alpha=0.8, label=label)
+
+    plt.xlim(1, 30000)
+    plt.ylim(1, 30000)
+
+    plt.title(title)
+    plt.xlabel("Rank (log)")
+    plt.ylabel("Frequency (log)")
+    plt.legend()
+    plt.grid(True, which="both", ls="-", alpha=0.1)
+    plt.savefig(filename, dpi=300)
+    plt.close()
+
+
 def _generate_corpus_zipf_mandelbrot_distribution():
     """
     Generates Zipf distribution plot comparing raw
     frequencies, filtered frequencies, and tokenization
     anomalies to visualize the impact of the filtering process.
     """
+
     data, dict_ranks, raw_frequencies, raw_ranks = _handle_default_corpus()
     filtered_ranks, filtered_frequencies, filtered_counts = _handle_filtered_corpus(
         dict_ranks
@@ -84,8 +107,23 @@ def _generate_corpus_zipf_mandelbrot_distribution():
         data, filtered_counts, dict_ranks
     )
 
-    plt.figure(figsize=(12, 7))
+    _save_individual_plot(
+        (raw_ranks, raw_frequencies),
+        "blue",
+        "Raw corpus",
+        C.ZIPF_RAW_DISTRIBUTION_FILE,
+        "Zipf: Raw Corpus Only",
+    )
 
+    _save_individual_plot(
+        (filtered_ranks, filtered_frequencies),
+        "red",
+        "Filtered corpus",
+        C.ZIPF_FILTERED_DISTRIBUTION_FILE,
+        "Zipf: Filtered Corpus Only",
+    )
+
+    plt.figure(figsize=(12, 7))
     plt.loglog(
         raw_ranks,
         raw_frequencies,
@@ -94,7 +132,6 @@ def _generate_corpus_zipf_mandelbrot_distribution():
         alpha=0.2,
         label="Raw corpus frequency",
     )
-
     plt.loglog(
         filtered_ranks,
         filtered_frequencies,
@@ -103,7 +140,6 @@ def _generate_corpus_zipf_mandelbrot_distribution():
         alpha=0.8,
         label="Frequency after filtering",
     )
-
     plt.loglog(
         f_ranks_anomalies,
         f_freqs_anomalies,
@@ -113,13 +149,13 @@ def _generate_corpus_zipf_mandelbrot_distribution():
         label="Anomalies",
     )
 
-    plt.title("Superposition Zipf : comparison between filtered and unfiltered corpus")
+    plt.title("Superposition Zipf: Comparison between filtered and unfiltered corpus")
     plt.xlabel("Rank (log)")
     plt.ylabel("Frequency (log)")
     plt.legend()
     plt.grid(True, which="both", ls="-", alpha=0.1)
-
-    plt.savefig(C.ZIPF_DISTRIBUTION_FILE, dpi=300)
+    plt.savefig(C.ZIPF_SUPERPOSED_DISTRIBUTION_FILE, dpi=300)
+    plt.close()
 
 
 def generate_statistics():
