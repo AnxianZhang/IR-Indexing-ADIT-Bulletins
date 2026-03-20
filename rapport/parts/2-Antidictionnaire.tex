@@ -1,6 +1,5 @@
 \chapter{Anti-dictionnaire}
 
-% Introduction / Transition
 Cette section a pour but de réaliser une analyse statistique du corpus généré précédemment, en utilisant les différents outils étudiés en cours.
 Nous allons notamment effectuer la tokenisation, calculer la fréquence d'apparition des termes, évaluer le poids des termes rares, ainsi que la pondération par TF-IDF.
 Ces calculs ou extractions nous aideront au final à prendre une décision sur le seuil où les tokens seront affectés à un \gls{anti-dictionnaire}.
@@ -29,7 +28,7 @@ La première étape du traitement, réalisée via la fonction \texttt{\_extract\
 Une expression régulière est appliquée pour isoler les suites de caractères alphabétiques, incluant les spécificités
 de la langue française comme les accents, tout en excluant la majorité des ponctuations et les chiffres.
 \begin{tcolorbox}[colback=grisClairUTC!20, colframe=grisUTC, title=Regex - Tokenisation]
-    \verb|\b[a-zàâçéèêëîïôûùüÿñ]+\b|
+    \verb|\b[a-zA-Zàâçéèêëîïôûùüÿñ-]+\b|
 \end{tcolorbox}
 Le résultat est stocké dans le fichier \texttt{tokens.tsv}, lequel associe chaque identifiant d'article aux tokens correspondants sous forme de colonnes.
 
