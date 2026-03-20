@@ -1,13 +1,12 @@
 import corpus
 import corpus_analyser
 import segmenter
-from loader.html_parser import parse_all_file_raw_data
+from common import utils
 
-parsed_file_data = parse_all_file_raw_data()
-corpus.create_corpus(parsed_file_data)
+utils.create_all_needed_directories()
 
+corpus.create_corpus()
 segmenter.segment()
-
 corpus.generate_filtered_corpus()
 
 corpus_analyser.generate_statistics()
