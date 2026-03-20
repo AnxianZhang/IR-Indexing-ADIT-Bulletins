@@ -1,4 +1,4 @@
-\chapter{Anti-dictionnaire}
+\chapter{Anti-dictionnaire}\label{ch:anti-dictionnaire}
 
 Cette section a pour but de réaliser une analyse statistique du corpus généré précédemment, en utilisant les différents outils étudiés en cours.
 Nous allons notamment effectuer la tokenisation, calculer la fréquence d'apparition des termes, évaluer le poids des termes rares, ainsi que la pondération par TF-IDF.
@@ -19,11 +19,11 @@ Cela permet de s'assurer que les calculs de fréquence (TF) et de rareté (IDF) 
 
 
 \section{Création des scripts}\label{sec:creation-des-scripts}
+Nous avons créé une fonction de segmentation, nommée \texttt{segment()} dans le code.
+Elle regroupe l'ensemble des instructions permettant la génération des différents indicateurs nécessaires à l'analyse statistique globale du corpus.
+Elle contient 4 étapes, décrites ci-dessous.
 
-\subsection{Segmentation}\label{subsec:segmentation}
-Cette fonction de segmentation, nommée \texttt{segment()} dans le code, regroupe l'ensemble des instructions permettant la génération des différents indicateurs nécessaires à l'analyse statistique globale du corpus.
-
-\subsubsection{Tokenisation}
+\subsection{Tokenisation}\label{subsec:tokenisation}
 La première étape du traitement, réalisée via la fonction \texttt{\_extract\_token()}, consiste à extraire le texte brut de chaque article, incluant les titres et les contenus, à partir du fichier XML structuré.
 Une expression régulière est appliquée pour isoler les suites de caractères alphabétiques, incluant les spécificités
 de la langue française comme les accents, tout en excluant la majorité des ponctuations et les chiffres.
@@ -32,18 +32,19 @@ de la langue française comme les accents, tout en excluant la majorité des pon
 \end{tcolorbox}
 Le résultat est stocké dans le fichier \texttt{tokens.tsv}, lequel associe chaque identifiant d'article aux tokens correspondants sous forme de colonnes.
 
-\subsubsection{Fréquence d'apparition des termes}
+\newpage
+\subsection{Fréquence d'apparition des termes}\label{subsec:frequence-d'apparition-des-termes}
 Également appelée Term Frequency (TF) et implémentée par la fonction \texttt{\_calcul\_tf()}, cette étape décompte les occurrences de chaque token au sein de son unité documentaire.
 Les résultats sont sauvegardés dans le fichier \texttt{tf.tsv} sous la forme de trois colonnes séparées par des tabulations : l'identifiant du document, le token, et sa fréquence brute.
 
-\subsubsection{Poids des termes rares}
+\subsection{Poids des termes rares}\label{subsec:poids-des-termes-rares}
 Le poids des termes rares correspond à l'IDF (Inverse Document Frequency), calculé par la fonction
 \texttt{\_generate\_idf\_score()}.
 Cette mesure permet d'évaluer la pertinence d'un terme en fonction de sa répartition dans l'ensemble du corpus, afin de pénaliser les mots trop fréquents qui n'apportent que peu de distinction sémantique.
 Le score obtenu est inversement proportionnel au nombre de documents contenant le terme, mettant ainsi en valeur les mots spécifiques à certaines thématiques.
 Le fichier généré contenant les poids des termes est \texttt{idf.tsv}
 
-\subsubsection{Pondération}
+\subsection{Pondération}\label{subsec:ponderation}
 La pondération, implémentée dans la fonction \texttt{\_generate\_tfidf\_scores}, combine les mesures précédentes pour attribuer un score final à chaque couple mot-document.
 En multipliant la fréquence locale (TF) par la rareté globale (IDF), cette méthode permet d'isoler les termes les plus représentatifs de chaque article tout en neutralisant le bruit linguistique.
 Ce calcul constitue la base de notre analyse pour identifier les mots à forte valeur informative et ceux devant être écartés.
@@ -54,11 +55,11 @@ générer dans fichier \texttt{tfidf.tsv}
 \section{Détermination de l'anti-dictionnaire}\label{sec:determination-de-l-anti-dictionnaire}
 Une fois l'ensemble des fichiers générés, nous avons analysé leur pertinence respective afin d'identifier les données les plus significatives pour l'analyse statistique et la construction de l'index.
 
-\paragraph{tokens.tsv :}
+\paragraph{tokens.tsv}
 Ce fichier constitue une étape intermédiaire brute.
 Bien qu'essentiel à la chaîne de traitement, il ne permet pas d'extraire de tendances directement, car il se contente de lister chaque occurrence de mot sans agrégation préalable.
 
-\paragraph{tf.tsv :}
+\paragraph{tf.tsv}
 L'analyse des données contenues dans ce fichier permet d'observer une distribution conforme à la loi de Zipf : une minorité de mots, tels que les déterminants, les prépositions ou les conjonctions, s'accapare la majorité des occurrences totales.
 Ces termes se situent dans la zone supérieure gauche de la distribution représentée dans la figure \ref{fig:zipfD}.
 
@@ -75,7 +76,7 @@ C'est l'observation de ce sommet de la distribution qui nous permet d'isoler les
 
 \newpage
 
-\paragraph{idf.tsv :}
+\paragraph{idf.tsv}
 La construction de l'index inversé permet de faire ressortir les termes rares en augmentant leur importance relative.
 Cette étape évite que les termes fréquents ne pèsent trop lourdement dans l'analyse, car la fréquence brute d'apparition ne rime pas nécessairement avec la pertinence sémantique.
 
@@ -126,7 +127,7 @@ Parallèlement, nous filtrons les mots qui ont un taux d'apparition trop faible.
 Nous avons choisi de ne retirer que les termes possédant \textbf{une à deux itération}
 l'ensemble du corpus, car nos documents se basent sur des articles précis.
 
-\subsection{Substitution}\label{subsec:substitution}
+\paragraph{Substitution}
 L'ensemble des termes remplissant les deux conditions ci-dessus sera placé dans notre anti-dictionnaire pour épurer l'index des mots de liaison.
 Cette démarche permet de ne conserver que les termes qui portent réellement le sens du contenu.
 Une fois la suppression effectuée, nous avons tracé un nouveau nuage de points (figure \ref{fig:zipfSD}) afin de visualiser les différents tokens qui ont été retirés du corpus initial.
