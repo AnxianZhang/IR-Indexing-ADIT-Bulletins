@@ -60,10 +60,11 @@ def _handle_filtered_corpus_anomaly(data, filtered_counts, dict_ranks):
 
     f_ranks_anomalies = []
     f_freqs_anomalies = []
+
     for word, freq in filtered_counts.items():
         if word in dict_ranks:
             rank = dict_ranks[word]
-            if freq > data.get(word, 0):
+            if freq != data.get(word, 0):
                 f_ranks_anomalies.append(rank)
                 f_freqs_anomalies.append(freq)
 
