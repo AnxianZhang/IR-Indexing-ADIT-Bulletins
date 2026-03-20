@@ -19,7 +19,7 @@ def extract_token(corpus):
         title = doc.get("titre", "")
         text = doc.get("texte", "")
 
-        words = re.findall(r"\b[a-zàâçéèêëîïôûùüÿñ-]+\b", f"{title} {text}".lower())
+        words = re.findall(r"\b[a-zA-Zàâçéèêëîïôûùüÿñ-]+\b", f"{title} {text}")
 
         for word in words:
             token_list.append((article_id, word))
