@@ -104,9 +104,6 @@ class TfIdfData(StopWordParser):
     Retrieve tf-idf file data and put it into a dict
     """
 
-    def __init__(self):
-        super().__init__(C.TFIDF_FILE)
-
     def _initialize_data(self):
         return defaultdict(float)
 

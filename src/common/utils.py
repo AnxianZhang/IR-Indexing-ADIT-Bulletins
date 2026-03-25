@@ -8,11 +8,5 @@ def create_all_needed_directories():
     Create all directories that will be used by the program.
     """
 
-    if not os.path.exists(C.OUTPUT_DIR):
-        os.mkdir(C.OUTPUT_DIR)
-
-    if not os.path.exists(C.STATISTICS_DIR):
-        os.mkdir(C.STATISTICS_DIR)
-
-    if not os.path.exists(C.DIAGRAM_DIR):
-        os.mkdir(C.DIAGRAM_DIR)
+    for folder in [C.OUTPUT_DIR, C.DATA_DIR, C.STATS_DIR, C.DIAGRAM_DIR]:
+        os.makedirs(folder, exist_ok=True)

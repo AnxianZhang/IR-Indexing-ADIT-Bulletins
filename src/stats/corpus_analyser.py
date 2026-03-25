@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 import common.constants as C
 import loader.stop_word_parser as swp
 import loader.xlm_parser as xlmp
-from segmenter import extract_token
+from common.copus_extractor import extract_token
 
 
 def _handle_default_corpus():
@@ -159,14 +159,11 @@ def _generate_corpus_zipf_mandelbrot_distribution():
     plt.close()
 
 
-def _plot_tfidf_distribution():
+def _plot_tfidf_distribution(scores, tfidf_plot_file, tfidf_hist_file):
     """
     Reads the TF-IDF file and plots the distribution of scores.
     Expected format: doc_id  word  score
     """
-
-    tfidf_data = swp.TfIdfData().get_data()
-    scores = [score for score in tfidf_data.values() if score > 0]
 
     if not scores:
         print("No scores greater than 0 found. Please check your IDF calculations.")
@@ -180,7 +177,7 @@ def _plot_tfidf_distribution():
     plt.xlabel("Words (sorted by importance)")
     plt.ylabel("TF-IDF Score")
     plt.grid(True, alpha=0.3)
-    plt.savefig(C.TFIDF_PLOT, dpi=300)
+    plt.savefig(tfidf_plot_file, dpi=300)
     plt.close()
 
     plt.figure(figsize=(10, 6))
@@ -188,14 +185,23 @@ def _plot_tfidf_distribution():
     plt.title("Word Importance Distribution (Histogram)")
     plt.xlabel("TF-IDF Score")
     plt.ylabel("Number of Words")
-    plt.savefig(C.TFIDF_HIST, dpi=300)
+    plt.savefig(tfidf_hist_file, dpi=300)
     plt.close()
 
 
-def generate_statistics():
+def generate_corpus_statistics():
     """
-    Function use to generate any statistics.
+    Function use to generate corpus statistics.
     """
 
     _generate_corpus_zipf_mandelbrot_distribution()
-    _plot_tfidf_distribution()
+
+    tfidf_data = swp.TfIdfData(C.TFIDF_FILE).get_data()
+    scores = [score for score in tfidf_data.values() if score > 0]
+    _plot_tfidf_distribution(scores, C.TFIDF_PLOT, C.TFIDF_HIST)
+
+    lammatised_tfidf_data = swp.TfIdfData(C.LEMMAS_TFIDF_FILE).get_data()
+    lammatised_scores = [score for score in lammatised_tfidf_data.values() if score > 0]
+    _plot_tfidf_distribution(
+        lammatised_scores, C.LEMMTISED_TFIDF_PLOT, C.LEMMTISED_TFIDF_HIST
+    )
