@@ -3,7 +3,7 @@ from collections import Counter
 
 
 import common.constants as C
-import loader.stop_word_parser as swp
+import loader.tsv_parser as swp
 from common.copus_extractor import extract_token
 
 

@@ -3,7 +3,7 @@
 import matplotlib.pyplot as plt
 
 import common.constants as C
-import loader.stop_word_parser as swp
+import loader.tsv_parser as swp
 import loader.xlm_parser as xlmp
 from common.copus_extractor import extract_token
 

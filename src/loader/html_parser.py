@@ -155,13 +155,15 @@ def _retrieve_date(html_content):
     """
 
     matcher = re.search(
-        r"Origine\s*.*?\(([\d/]+)\)", html_content, re.DOTALL | re.IGNORECASE
+        r"Origine :\s*.*?\(([\d/]+)\)", html_content, re.DOTALL | re.IGNORECASE
     )
 
     if matcher:
         date_str = matcher.group(1)
 
         try:
+            if date_str == "1":
+                print("oui")
             date_obj = datetime.strptime(date_str, "%d/%m/%Y")
             return date_obj.strftime("%d/%m/%Y")
         except ValueError:

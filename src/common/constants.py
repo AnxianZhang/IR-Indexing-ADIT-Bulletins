@@ -5,6 +5,7 @@ INPUT_DIR = "BULLETINS/"
 DATA_DIR = OUTPUT_DIR + "data/"
 STATS_DIR = OUTPUT_DIR + "stats/"
 DIAGRAM_DIR = OUTPUT_DIR + "figures/"
+INVERTED_DIR = OUTPUT_DIR + "inverted_index/"
 
 # --- Corpus Files (Data) ---
 CORPUS_FILE = DATA_DIR + "corpus_full.xml"
@@ -25,6 +26,13 @@ SPACY_FILE = STATS_DIR + "lemmas_spacy" + FILES_EXTENSION
 SNOWBALL_FILE = STATS_DIR + "lemmas_snowball" + FILES_EXTENSION
 LEMMAS_TFIDF_FILE = STATS_DIR + "lemmas_tfidf_scores" + FILES_EXTENSION
 LEMMAS_IDF_FILE = STATS_DIR + "lemmas_idf_weights" + FILES_EXTENSION
+
+# Inverted Index (II)
+TITLE_II_FILE = INVERTED_DIR + "title_ii" + FILES_EXTENSION
+TEXT_II_FILE = INVERTED_DIR + "text_ii" + FILES_EXTENSION
+CONTACT_II_FILE = INVERTED_DIR + "contact_ii" + FILES_EXTENSION
+AUTHOR_II_FILE = INVERTED_DIR + "author_ii" + FILES_EXTENSION
+DATE_II_FILE = INVERTED_DIR + "date_ii" + FILES_EXTENSION
 
 # --- Diagrams & Visualizations (.jpg) ---
 IMG_EXTENSION = ".jpg"
