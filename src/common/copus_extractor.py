@@ -1,0 +1,35 @@
+﻿import re
+
+import common.constants as C
+import loader.xlm_parser as xlmp
+
+
+def extract_token(corpus):
+    """
+    Extract tokens from a corpus
+    """
+
+    token_list = []
+
+    for doc in corpus.get("document", []):
+        article_id = doc.get("article", "").strip()
+        title = doc.get("titre", "")
+        text = doc.get("texte", "")
+
+        words = re.findall(r"\b[a-zA-Zàâçéèêëîïôûùüÿñ-]+\b", f"{title} {text}")
+
+        for word in words:
+            token_list.append((article_id, word))
+
+    return token_list
+
+
+def extract_unique_words():
+    token_list = extract_token(xlmp.get_corpus_data(C.FILTERED_CORPUS_FILE))
+    unique_token = []
+
+    for _, word in token_list:
+        if word not in unique_token:
+            unique_token.append(word)
+
+    return unique_token

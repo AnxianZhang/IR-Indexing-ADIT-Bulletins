@@ -1,30 +1,10 @@
 import math
-import os
-import re
+from collections import Counter
+
 
 import common.constants as C
-import loader.stop_word_parser as swp
-import loader.xlm_parser as xlmp
-
-
-def extract_token(corpus):
-    """
-    Extract tokens from a corpus
-    """
-
-    token_list = []
-
-    for doc in corpus.get("document", []):
-        article_id = doc.get("article", "").strip()
-        title = doc.get("titre", "")
-        text = doc.get("texte", "")
-
-        words = re.findall(r"\b[a-zA-Zàâçéèêëîïôûùüÿñ-]+\b", f"{title} {text}")
-
-        for word in words:
-            token_list.append((article_id, word))
-
-    return token_list
+import loader.tsv_parser as swp
+from common.copus_extractor import extract_token
 
 
 def _generate_token_file(token_list):
@@ -59,9 +39,6 @@ def _generate_idf_score(corpus):
     df = swp.TokenFrequencyInOneDocument().get_data()
     sorted_df = dict(sorted(df.items(), key=lambda x: x[1], reverse=True))
 
-    if not os.path.exists(C.OUTPUT_DIR):
-        os.mkdir(C.OUTPUT_DIR)
-
     with open(C.IDF_FILE, "w", encoding="utf-8") as file:
         for token, freq in sorted_df.items():
             idf = math.log10(N / freq)
@@ -90,16 +67,46 @@ def _generate_tfidf_scores():
             output_file.write(document_id + "\t" + token + "\t" + str(tfidf) + "\n")
 
 
-def segment():
+def segment(corpus):
     """
     Executes the complete text processing pipeline
     by tokenizing the corpus and sequentially
     calculating TF, IDF, and TF-IDF scores for indexing.
     """
 
-    corpus = xlmp.get_corpus_data()
-
     _generate_token_file(extract_token(corpus))
     _calcul_tf()
     _generate_idf_score(corpus)
     _generate_tfidf_scores()
+
+
+def lemmatise_then_segment(corpus, stemmer):
+    """
+    Lemmatize, calculate TF, IDF, and TF-IDF, then save both IDF and TF-IDF files.
+    """
+
+    lemmatized_tokens = [
+        (doc_id, stemmer.stem(word)) for doc_id, word in extract_token(corpus)
+    ]
+    lemmatized_tf = Counter(lemmatized_tokens)
+    distinct_doc_lemma = set(lemmatized_tokens)
+    lemmatized_df = Counter(lemma for _, lemma in distinct_doc_lemma)
+
+    lemmatized_idf = {}
+    for lemma, df_count in lemmatized_df.items():
+        lemmatized_idf[lemma] = math.log10(len(corpus["document"]) / df_count)
+
+    sorted_idf = sorted(lemmatized_idf.items(), key=lambda x: x[1])
+    with open(C.LEMMAS_IDF_FILE, "w", encoding="utf-8") as f:
+        f.writelines(f"{lemma}\t{score}\n" for lemma, score in sorted_idf)
+
+    tfidf_results = []
+    for (doc_id, lemma), tf in lemmatized_tf.items():
+        score = tf * lemmatized_idf[lemma]
+        tfidf_results.append((doc_id, lemma, score))
+
+    tfidf_results.sort(key=lambda x: x[2])
+    with open(C.LEMMAS_TFIDF_FILE, "w", encoding="utf-8") as f:
+        f.writelines(
+            f"{doc}\t{token}\t{score}\n" for doc, token, score in tfidf_results
+        )

@@ -5,7 +5,7 @@ import common.constants as C
 
 # pylint: disable=too-few-public-methods
 # it is disabled, because we use template methode.
-class StopWordParser:
+class TSVParser:
     def __init__(self, file_name):
         self.__file_name = file_name
 
@@ -41,7 +41,7 @@ class StopWordParser:
         return data
 
 
-class TermFrequencyBuilder(StopWordParser):
+class TermFrequencyBuilder(TSVParser):
     """
     Calculate the frequency of each term for each document
     """
@@ -59,7 +59,7 @@ class TermFrequencyBuilder(StopWordParser):
             data[(doc_id, word)] += 1
 
 
-class TokenFrequencyInOneDocument(StopWordParser):
+class TokenFrequencyInOneDocument(TSVParser):
     """
     Constructs the number of documents in which the token t appears
     """
@@ -84,7 +84,7 @@ class TokenFrequencyInAllDocuments(TokenFrequencyInOneDocument):
             data[item[1]] += int(item[2])
 
 
-class IdfData(StopWordParser):
+class IdfData(TSVParser):
     """
     Retrieve idf file data and put it into a dict
     """
@@ -99,13 +99,10 @@ class IdfData(StopWordParser):
         data[item[0]] = float(item[1])
 
 
-class TfIdfData(StopWordParser):
+class TfIdfData(TSVParser):
     """
     Retrieve tf-idf file data and put it into a dict
     """
-
-    def __init__(self):
-        super().__init__(C.TFIDF_FILE)
 
     def _initialize_data(self):
         return defaultdict(float)
