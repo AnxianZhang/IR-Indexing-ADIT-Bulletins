@@ -19,7 +19,9 @@ Le numéro du bulletin est extrait de l'en-tête, directement caractérisé par 
 \section{Extraction des Métadonnées}\label{sec:extraction-des-metadonnees}
 
 \paragraph{Date de Parution}
-La date du bulletin doit figurer au format jj/mm/aaaa. Elle est localisée dans le pied de page HTML, après la mention "Origine". Plutôt que de conserver la chaîne brute, l'extraction transite par un objet \texttt{datetime} Python pour valider son intégrité.
+La date du bulletin doit figurer au format jj/mm/aaaa.
+Elle est localisée dans le pied de page HTML, après la mention "Origine".
+Plutôt que de conserver la chaîne brute, l'extraction transite par un objet \texttt{datetime} Python pour valider son intégrité.
 \begin{tcolorbox}[colback=grisClairUTC!20, colframe=grisUTC, title=Regex - Date]
 \verb|Origine\s*.*?\(([\d/]+)\)|
 \end{tcolorbox}
@@ -58,8 +60,7 @@ Le code localise ces données en cherchant les mots-clés \texttt{contacts?} ou 
 \end{tcolorbox}
 %\newpage
 \paragraph{Extraction Granulaire des Données}
-Une fois la ligne isolée, des expressions régulières spécifiques sont utilisées pour extraire les coordonnées précises de la personne ou de l'entité.
-Le reste de la chaîne de caractères est découpé via des séparateurs (\texttt{-} ou \texttt{:}) et filtré par la fonction \texttt{\_is\_identity\_info} pour isoler le nom et l'organisation, en excluant les numéros et liens détectés.
+Afin de faciliter la récupération ultérieure des données, nous avons décidé d'extraire les différentes informations associées à une personne.
 \begin{tcolorbox}[colback=grisClairUTC!20, colframe=grisUTC, title=Regex - Coordonnées]
 \textbf{Email :} \verb|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|\\
 \textbf{Téléphone :} \verb|(\+33\s?\(0\)?\s?[1-9](?:[\s.-]?\d{2}){4})|\\
