@@ -24,8 +24,10 @@ def _plot_lemma_execution_time(times):
 
 def _plot_lemma_size(sizes):
     """
-    Plot lemma size
+    Plot lemma size, show the actual size,
+    and its percentage against the default corpus size
     """
+    default_corpus_len = max(sizes)
 
     plt.figure(figsize=(8, 5))
     method_labels_size = ["Original Words", "SpaCy (Lemmas)", "Snowball (Stems)"]
@@ -33,7 +35,14 @@ def _plot_lemma_size(sizes):
     plt.title("Vocabulary Size Comparison (Compression)", fontsize=14)
     plt.ylabel("Number of unique forms", fontsize=12)
     for i, v in enumerate(sizes):
-        plt.text(i, v + (max(sizes) * 0.01), str(v), ha="center", fontweight="bold")
+        # v + default_corpus_len * .01 : to put the text just above a bar
+        plt.text(
+            i,
+            v + default_corpus_len * 0.01,
+            f"{v} ({(v / default_corpus_len) * 100:.2f}%)",
+            ha="center",
+            fontweight="bold",
+        )
     plt.tight_layout()
     plt.savefig(C.VOCAB_COMPRESSION_FILE)
     plt.close()
