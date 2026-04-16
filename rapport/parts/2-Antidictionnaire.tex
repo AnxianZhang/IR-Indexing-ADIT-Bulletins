@@ -130,7 +130,9 @@ l'ensemble du corpus, car nos documents se basent sur des articles précis.
 \paragraph{Substitution}
 L'ensemble des termes remplissant les deux conditions ci-dessus sera placé dans notre anti-dictionnaire pour épurer l'index des mots de liaison.
 Cette démarche permet de ne conserver que les termes qui portent réellement le sens du contenu.
-Une fois la suppression effectuée, nous avons tracé un nouveau nuage de points (figure \ref{fig:zipfSD}) afin de visualiser les différents tokens qui ont été retirés du corpus initial.
+Une fois la suppression effectuée (avec la fonction \texttt{stop\_word.generat\_filtered\_corpus} ), nous avons tracé un
+nouveau nuage de points (figure \ref{fig:zipfSD}) afin de visualiser les différents tokens qui ont été retirés du
+corpus initial.
 
 \begin{figure}[H]
     \centering

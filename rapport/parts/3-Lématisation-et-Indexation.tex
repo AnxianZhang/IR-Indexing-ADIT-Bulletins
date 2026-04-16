@@ -1,1 +1,118 @@
-﻿\chapter{Lématisation et indexation du corpus}\label{ch:lematisation-et-indexation-du-corpus}
+﻿\chapter{Lemmatisation et indexation du corpus}\label{ch:lematisation-et-indexation-du-corpus}
+Dans nos fichiers de données, qu'il s'agisse des différents corpus (standard ou filtré) ou des fichiers dédiés à l'analyse statistique (\texttt{tf}, \texttt{idf}, \texttt{token}, etc.), nous observons de nombreux termes partageant une même racine sémantique.
+
+L'objectif de cette partie est d'exploiter les bibliothèques de traitement du langage de Python pour effectuer la lemmatisation.
+Ce processus consiste à isoler la racine d'un mot en supprimant ses affixes (flexions, désinences), afin de
+le ramener à sa forme canonique (lemme).
+
+À partir de ces lemmes, nous construisons ensuite des \textbf{fichiers inverses} permettant de modéliser les documents en fonction de tout ou partie des éléments extraits du fichier XML original.
+
+
+\section{Sélection de l'algorithme de lemmatisation}\label{sec:lemmatisation}
+L'objectif de cette section est de réaliser une analyse comparative entre deux algorithmes de lemmatisation afin de justifier notre choix final.
+Nous comparons ici \textbf{SpaCy} et \textbf{Snowball} (souvent qualifié de "stemmer" ou raciniseur).
+
+Les fonctions développées pour effectuer ces tests sont regroupées dans le module \texttt{lemmatiser.py}.
+La fonction principale, \texttt{lemmatise(stemmer)}, est appelée par le fichier \texttt{main.py}.
+Elle permet de mesurer et de récupérer deux indicateurs de performance clés pour chaque algorithme :
+\begin{itemize}
+    \item {le temps d'exécution}
+    \item {l'espace mémoire utilisé}
+    \item {la taille de l'ensemble des lemmes générés}
+\end{itemize}
+L'analyse de ces données nous a permis d'établir un comparatif précis des performances de chaque outil et de
+sélectionner celui qui est le plus adapté à notre corpus.
+
+\subsection{Compression du vocabulaire}\label{subsec:compression-des-tokens}
+Les deux graphiques ci-dessous permettent de distinguer nettement la supériorité de l'algorithme \textbf{Snowball} en termes de réduction volumétrique.
+Sur un total de 5691 tokens uniques issus de notre corpus filtré, nous constatons que l'utilisation de
+SpaCy permet d'atteindre un taux de compression de \textbf{27,15 \%}.
+En comparaison, \textbf{Snowball} affiche une performance supérieure de l'ordre de 10 points, avec un taux de
+compression s'élevant à \textbf{37,06 \%}.
+
+\begin{figure}[H]
+    \centering
+    \begin{floatrow}
+        \ffigbox[\FBwidth]{
+            \includegraphics[width=0.45\textwidth]{assets/figures/perf_vocab_size}
+        }{
+            \caption{Nombre de lemmes générés}
+            \label{fig:perf_vocab_size}
+        }
+        \ffigbox[\FBwidth]{
+            \includegraphics[width=0.45\textwidth]{assets/figures/perf_vocab_compression}
+        }{
+            \caption{Compression du vocabulaire}
+            \label{fig:perf_vocab_compression}
+        }
+    \end{floatrow}
+\end{figure}
+
+\subsection{Temps d'exécution et ressources mémoire}\label{subsec:temps-d'execution-et-espace-memoire-utilise}
+En ce qui concerne l'utilisation des ressources matérielles, \textbf{Snowball} s'avère tout aussi performant (voir
+figure \ref{fig:perf_execution_time} et \ref{fig:perf_vocab_memory_usage} ci-dessous).
+Il se montre environ \textbf{17 fois plus rapide} et jusqu'à \textbf{288 fois moins gourmand} en mémoire RAM que SpaCy.
+Cette efficacité s'explique par la nature algorithmique de Snowball (règles de réécriture), face à l'approche statistique plus lourde de spaCy.
+
+\begin{figure}[H]
+    \centering
+    \begin{floatrow}
+        \ffigbox[\FBwidth]{
+            \includegraphics[width=0.45\textwidth]{assets/figures/perf_execution_time}
+        }{
+            \caption{Temps d'exécution}
+            \label{fig:perf_execution_time}
+        }
+        \ffigbox[\FBwidth]{
+            \includegraphics[width=0.45\textwidth]{assets/figures/perf_vocab_memory_usage}
+        }{
+            \caption{Taux d'utilisation de la mémoire}
+            \label{fig:perf_vocab_memory_usage}
+        }
+    \end{floatrow}
+\end{figure}
+
+\subsection*{Choix de l'algorithme}\label{subsec:choix-de-l'algorithme}
+Dans notre contexte, nous n'avons pas besoin d'un lemmatiseur sophistiqué.
+En effet, nous souhaitons privilégier avant tout la rapidité et la sobriété des ressources.
+De plus, cet algorithme permet d'optimiser la taille finale de nos index inversés.
+
+
+\section{Enrichissement de l'anti-dictionnaire}\label{sec:enrichissement-de-l'anti-dictionnaire}
+Grâce à l'utilisation du \textit{stemmer}, environ \textbf{37 \%} des mots uniques ont été compressés.
+Cela signifie que le processus a permis de « fusionner » de nombreux termes partageant une même racine sémantique.
+
+Cette réduction du vocabulaire a une conséquence sur la structure de notre anti-dictionnaire.
+En effet, de nouveaux termes peuvent désormais franchir le seuil (\textbf{0.55}) que nous avons définis plus tôt et être
+ajouté dans l'anti-dictionnaire.
+Parallèlement, le regroupement de mots auparavant distincts peut faire apparaître de nouveaux termes de liaison dont
+la fréquence s'est rapprochée des seuils d'exclusion définis.
+
+Il est notamment possible d'observer sur la figure \ref{fig:tfidf_comparison_hist} ci-dessous que la proportion de
+termes non porteurs de sens a nettement augmenté suite au processus de racinisation.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{assets/figures/tfidf_comparison_hist}
+    \caption{Comparaison des tfidf}
+    \label{fig:tfidf_comparison_hist}
+\end{figure}
+
+En consultant le fichier \texttt{lemmas\_idf\_weights.tsv} montre que la fusion des racines a mécaniquement augmenté le
+score IDF de certains mots de liaison, les rapprochant du seuil de \textbf{0,55}.
+Pour garantir la pertinence de l'index et mieux filtrer ces termes vides, nous avons relevé ce seuil à \textbf{0,60}.
+Ce réglage permet d'exclure la majorité des mots outils tout en préservant les termes porteurs de sens.
+
+Puis nous avons généré, dans le fichier \texttt{lemmatised\_corpus\_filtered.xml}, le corpus doublement filtré.
+
+
+\section{Génération des fichiers inverses}\label{sec:generation-des-fichiers-inverses}
+La création des différent fichiers inversé est effectué dans le fichier \texttt{index\_inverter.py}.
+Nous avons décidé d'uniquement inverser le contenu de 4 balises :
+
+\begin{itemize}
+    \item \textbf{titre} : indispensable pour l'identification rapide et les recherches ciblées sur l'intitulé.
+    \item \textbf{texte} : contient l'essentiel de l'information sémantique pour traiter le corps des requêtes.
+    \item \textbf{date} : permet d'intégrer un filtrage chronologique et une recherche par période.
+    \item \textbf{auteur} : essentiel pour les recherches liées à l'origine du document.
+\end{itemize}
