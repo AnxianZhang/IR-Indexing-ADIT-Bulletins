@@ -1,4 +1,5 @@
 ﻿import time
+import tracemalloc
 
 import spacy
 
@@ -16,6 +17,7 @@ def _create_lemme_with_spacy(token_list):
     unique_lemmas = set()
 
     with open(C.SPACY_FILE, "w", encoding="utf8") as f:
+        tracemalloc.start()
         doc = nlp(" ".join(token_list))
 
         for token in doc:
@@ -23,9 +25,12 @@ def _create_lemme_with_spacy(token_list):
                 unique_lemmas.add(token.lemma_)
                 f.write(f"{token.text}\t{token.lemma_}\n")
 
+        total_memory_use = tracemalloc.get_traced_memory()
+        tracemalloc.stop()
+
     execution_time = time.perf_counter() - start_time
 
-    return execution_time, len(unique_lemmas)
+    return execution_time, len(unique_lemmas), total_memory_use
 
 
 def _create_stem_with_snowball(token_list, stemmer):
@@ -38,23 +43,41 @@ def _create_stem_with_snowball(token_list, stemmer):
     unique_stems = set()
 
     with open(C.SNOWBALL_FILE, "w", encoding="utf-8") as f:
+        tracemalloc.start()
+
         for word in token_list:
             stem = stemmer.stem(word)
             unique_stems.add(stem)
             f.write(f"{word}\t{stem}\n")
 
+        total_memory_use = tracemalloc.get_traced_memory()
+        tracemalloc.stop()
+
     execution_time = time.perf_counter() - start_time
 
-    return execution_time, len(unique_stems)
+    return execution_time, len(unique_stems), total_memory_use
 
 
 def lemmatise(stemmer):
     unique_token = extract_unique_words()
 
-    original_size = len(unique_token)
-    spacy_exec_time, spacy_size = _create_lemme_with_spacy(unique_token)
-    snowball_exec_time, snowball_size = _create_stem_with_snowball(
+    spacy_exec_time, spacy_size, spacy_memory_use = _create_lemme_with_spacy(
+        unique_token
+    )
+    snowball_exec_time, snowball_size, snowball_memory_use = _create_stem_with_snowball(
         unique_token, stemmer
     )
 
-    return original_size, spacy_exec_time, spacy_size, snowball_exec_time, snowball_size
+    return {
+        "original_size": len(unique_token),
+        "spacy": {
+            "time": spacy_exec_time,
+            "size": spacy_size,
+            "memory": spacy_memory_use,
+        },
+        "snowball": {
+            "time": snowball_exec_time,
+            "size": snowball_size,
+            "memory": snowball_memory_use,
+        },
+    }
