@@ -6,7 +6,7 @@ import loader.xlm_parser as xlmp
 import corpus
 
 
-def _build_stop_words(global_frequency, idf_file, threshold=0.55, min_count=2):
+def _build_stop_words(global_frequency, idf_file, threshold=0.60, min_count=2):
     """
     Build a set of stop words from idf file where it is lower
     than the threshold of min_count
