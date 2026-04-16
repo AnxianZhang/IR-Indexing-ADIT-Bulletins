@@ -110,7 +110,7 @@ def _generate_corpus_zipf_mandelbrot_distribution():
 
     _save_individual_plot(
         (raw_ranks, raw_frequencies),
-        "blue",
+        "purple",
         "Raw corpus",
         C.ZIPF_RAW_DISTRIBUTION_FILE,
         "Zipf: Raw Corpus Only",
@@ -118,7 +118,7 @@ def _generate_corpus_zipf_mandelbrot_distribution():
 
     _save_individual_plot(
         (filtered_ranks, filtered_frequencies),
-        "red",
+        "skyblue",
         "Filtered corpus",
         C.ZIPF_FILTERED_DISTRIBUTION_FILE,
         "Zipf: Filtered Corpus Only",
@@ -129,7 +129,7 @@ def _generate_corpus_zipf_mandelbrot_distribution():
         raw_ranks,
         raw_frequencies,
         ".",
-        color="blue",
+        color="purple",
         alpha=0.2,
         label="Raw corpus frequency",
     )
@@ -137,7 +137,7 @@ def _generate_corpus_zipf_mandelbrot_distribution():
         filtered_ranks,
         filtered_frequencies,
         ".",
-        color="red",
+        color="skyblue",
         alpha=0.8,
         label="Frequency after filtering",
     )

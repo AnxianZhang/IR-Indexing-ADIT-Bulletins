@@ -8,7 +8,12 @@ def _plot_2_bar_schema(labels, max_value, data, single_lambda_value, file_name):
     Plot spacy and snowball stats
     """
 
-    plt.bar(["SpaCy (Lemmas)", "Snowball (Stems)"], data, color=["red", "cyan"])
+    plt.bar(
+        ["SpaCy (Lemmas)", "Snowball (Stems)"],
+        data,
+        alpha=0.7,
+        color=["skyblue", "purple"],
+    )
     plt.title(labels[0], fontsize=14)
     plt.ylabel(labels[1], fontsize=12)
 
@@ -83,7 +88,8 @@ def _plot_lemma_size(sizes):
     plt.bar(
         ["Original Words", "SpaCy (Lemmas)", "Snowball (Stems)"],
         sizes,
-        color=["pink", "red", "cyan"],
+        alpha=0.7,
+        color=["pink", "skyblue", "purple"],
     )
     plt.title("Vocabulary size comparison", fontsize=14)
     plt.ylabel("Number of unique token", fontsize=12)

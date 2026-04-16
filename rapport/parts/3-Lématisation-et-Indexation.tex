@@ -9,8 +9,8 @@ le ramener à sa forme canonique (lemme).
 
 
 \section{Sélection de l'algorithme de lemmatisation}\label{sec:lemmatisation}
-L'objectif de cette section est de réaliser une analyse comparative entre deux algorithmes de lemmatisation afin de justifier notre choix final.
-Nous comparons ici \textbf{SpaCy} et \textbf{Snowball} (souvent qualifié de "stemmer" ou raciniseur).
+L'analyse comparative entre deux algorithmes de lemmatisation afin de justifier notre choix final va se porter sur la
+comparons ici \textbf{SpaCy} et \textbf{Snowball} (souvent qualifié de "stemmer" ou raciniseur).
 
 Les fonctions développées pour effectuer ces tests sont regroupées dans le module \texttt{lemmatiser.py}.
 La fonction principale, \texttt{lemmatise(stemmer)}, est appelée par le fichier \texttt{main.py}.
@@ -26,9 +26,8 @@ sélectionner celui qui est le plus adapté à notre corpus.
 \subsection{Compression du vocabulaire}\label{subsec:compression-des-tokens}
 Les deux graphiques ci-dessous permettent de distinguer nettement la supériorité de l'algorithme \textbf{Snowball} en termes de réduction volumétrique.
 Sur un total de 5691 tokens uniques issus de notre corpus filtré, nous constatons que l'utilisation de
-SpaCy permet d'atteindre un taux de compression de \textbf{27,15 \%}.
-En comparaison, \textbf{Snowball} affiche une performance supérieure de l'ordre de 10 points, avec un taux de
-compression s'élevant à \textbf{37,06 \%}.
+SpaCy permet d'atteindre un taux de compression d'environ \textbf{27 \%}.
+En comparaison, \textbf{Snowball} affiche une performance supérieure avec un taux de compression s'élevant à environ \textbf{37 \%}.
 
 \begin{figure}[H]
     \centering
@@ -51,7 +50,7 @@ compression s'élevant à \textbf{37,06 \%}.
 \subsection{Temps d'exécution et ressources mémoire}\label{subsec:temps-d'execution-et-espace-memoire-utilise}
 En ce qui concerne l'utilisation des ressources matérielles, \textbf{Snowball} s'avère tout aussi performant (voir
 figure \ref{fig:perf_execution_time} et \ref{fig:perf_vocab_memory_usage} ci-dessous).
-Il se montre environ \textbf{17 fois plus rapide} et jusqu'à \textbf{288 fois moins gourmand} en mémoire RAM que SpaCy.
+Il se montre environ \textbf{20 fois plus rapide} et jusqu'à \textbf{288 fois moins gourmand} en mémoire RAM que SpaCy.
 Cette efficacité s'explique par la nature algorithmique de Snowball (règles de réécriture), face à l'approche statistique plus lourde de spaCy.
 
 \begin{figure}[H]
