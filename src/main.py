@@ -21,16 +21,12 @@ corpus_data = xlmp.get_corpus_data()
 segmenter.segment(corpus_data)
 sw.generate_filtered_corpus()
 
-original_size, spacy_exec_time, spacy_size, snowball_exec_time, snowball_size = (
-    lemmatiser.lemmatise(stemmer)
-)
+lemma_stats_results = lemmatiser.lemmatise(stemmer)
 
 segmenter.lemmatise_then_segment(corpus_data, stemmer)
 sw.generate_final_lemmatized_corpus(stemmer)
 
 corpus_analyser.generate_corpus_statistics()
-lemmas_analyser.generate_lemma_statistics(
-    [spacy_exec_time, snowball_exec_time], [original_size, spacy_size, snowball_size]
-)
+lemmas_analyser.generate_lemma_statistics(lemma_stats_results)
 
 index_inverter.create_all_inverted_index()

@@ -59,4 +59,6 @@ LEMMTISED_TFIDF_PLOT = (
 
 # Performance Comparison Charts
 EXECUTION_TIME_BAR = DIAGRAM_DIR + "perf_execution_time" + IMG_EXTENSION
+VOCAB_SIZE_FILE = DIAGRAM_DIR + "perf_vocab_size" + IMG_EXTENSION
 VOCAB_COMPRESSION_FILE = DIAGRAM_DIR + "perf_vocab_compression" + IMG_EXTENSION
+VOCAB_MEMORY_FILE = DIAGRAM_DIR + "perf_vocab_memory_usage" + IMG_EXTENSION
