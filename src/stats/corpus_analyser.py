@@ -189,6 +189,26 @@ def _plot_tfidf_distribution(scores, tfidf_plot_file, tfidf_hist_file):
     plt.close()
 
 
+def _plot_superposed_distribution(scores):
+    for s in scores:
+        s.sort(reverse=True)
+
+    plt.figure(figsize=(10, 6))
+    plt.hist(
+        scores,
+        bins=50,
+        alpha=0.7,
+        color=["skyblue", "purple"],
+        label=["Default tfidf", "Stemmed tfidf"],
+    )
+    plt.title("TF-IDF Score Distribution Comparison")
+    plt.xlabel("TF-IDF Score")
+    plt.ylabel("Number of words")
+    plt.legend()
+    plt.savefig(C.TFIDF_COMPARISON, dpi=300)
+    plt.close()
+
+
 def generate_corpus_statistics():
     """
     Function use to generate corpus statistics.
@@ -197,11 +217,13 @@ def generate_corpus_statistics():
     _generate_corpus_zipf_mandelbrot_distribution()
 
     tfidf_data = swp.TfIdfData(C.TFIDF_FILE).get_data()
-    scores = [score for score in tfidf_data.values() if score > 0]
-    _plot_tfidf_distribution(scores, C.TFIDF_PLOT, C.TFIDF_HIST)
+    default_scores = [score for score in tfidf_data.values() if score > 0]
+    _plot_tfidf_distribution(default_scores, C.TFIDF_PLOT, C.TFIDF_HIST)
 
     lammatised_tfidf_data = swp.TfIdfData(C.LEMMAS_TFIDF_FILE).get_data()
     lammatised_scores = [score for score in lammatised_tfidf_data.values() if score > 0]
     _plot_tfidf_distribution(
         lammatised_scores, C.LEMMTISED_TFIDF_PLOT, C.LEMMTISED_TFIDF_HIST
     )
+
+    _plot_superposed_distribution([default_scores, lammatised_scores])

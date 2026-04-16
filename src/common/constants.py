@@ -57,6 +57,8 @@ LEMMTISED_TFIDF_PLOT = (
     DIAGRAM_DIR + "lemmatised_tfidf_distribution_plot" + IMG_EXTENSION
 )
 
+TFIDF_COMPARISON = DIAGRAM_DIR + "tfidf_comparison_hist" + IMG_EXTENSION
+
 # Performance Comparison Charts
 EXECUTION_TIME_BAR = DIAGRAM_DIR + "perf_execution_time" + IMG_EXTENSION
 VOCAB_SIZE_FILE = DIAGRAM_DIR + "perf_vocab_size" + IMG_EXTENSION
