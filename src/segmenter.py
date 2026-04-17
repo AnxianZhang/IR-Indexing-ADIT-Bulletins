@@ -2,7 +2,7 @@ import math
 from collections import Counter
 
 
-import common.constants as C
+import common.constants.file as F
 import loader.tsv_parser as swp
 from common.copus_extractor import extract_token
 
@@ -12,7 +12,7 @@ def _generate_token_file(token_list):
     Generate the corpus file
     """
 
-    with open(C.TOKEN_FILE, "w", encoding="utf-8") as f:
+    with open(F.TOKEN_FILE, "w", encoding="utf-8") as f:
         for t in token_list:
             article_id, word = t
             f.write(f"{article_id}\t{word}\n")
@@ -25,7 +25,7 @@ def _calcul_tf():
 
     tf = swp.TermFrequencyBuilder().get_data()
 
-    with open(C.TF_FILE, "w", encoding="utf-8") as f:
+    with open(F.TF_FILE, "w", encoding="utf-8") as f:
         for (doc_id, word), count in tf.items():
             f.write(f"{doc_id}\t{word}\t{count}\n")
 
@@ -39,7 +39,7 @@ def _generate_idf_score(corpus):
     df = swp.TokenFrequencyInOneDocument().get_data()
     sorted_df = dict(sorted(df.items(), key=lambda x: x[1], reverse=True))
 
-    with open(C.IDF_FILE, "w", encoding="utf-8") as file:
+    with open(F.IDF_FILE, "w", encoding="utf-8") as file:
         for token, freq in sorted_df.items():
             idf = math.log10(N / freq)
             file.write(token + "\t" + str(idf) + "\n")
@@ -53,7 +53,7 @@ def _generate_tfidf_scores():
     idf = swp.IdfData().get_data()
     result = []
 
-    with open(C.TF_FILE, "r", encoding="utf-8") as file:
+    with open(F.TF_FILE, "r", encoding="utf-8") as file:
         for line in file:
             document_id, token, tf = line.split("\t")
             tfidf = float(tf) * idf[token]
@@ -62,7 +62,7 @@ def _generate_tfidf_scores():
 
     sorted_result = sorted(result, key=lambda x: x[2], reverse=False)
 
-    with open(C.TFIDF_FILE, "w", encoding="utf-8") as output_file:
+    with open(F.TFIDF_FILE, "w", encoding="utf-8") as output_file:
         for document_id, token, tfidf in sorted_result:
             output_file.write(document_id + "\t" + token + "\t" + str(tfidf) + "\n")
 
@@ -97,7 +97,7 @@ def lemmatise_then_segment(corpus, stemmer):
         lemmatized_idf[lemma] = math.log10(len(corpus["document"]) / df_count)
 
     sorted_idf = sorted(lemmatized_idf.items(), key=lambda x: x[1])
-    with open(C.LEMMAS_IDF_FILE, "w", encoding="utf-8") as f:
+    with open(F.LEMMAS_IDF_FILE, "w", encoding="utf-8") as f:
         f.writelines(f"{lemma}\t{score}\n" for lemma, score in sorted_idf)
 
     tfidf_results = []
@@ -106,7 +106,7 @@ def lemmatise_then_segment(corpus, stemmer):
         tfidf_results.append((doc_id, lemma, score))
 
     tfidf_results.sort(key=lambda x: x[2])
-    with open(C.LEMMAS_TFIDF_FILE, "w", encoding="utf-8") as f:
+    with open(F.LEMMAS_TFIDF_FILE, "w", encoding="utf-8") as f:
         f.writelines(
             f"{doc}\t{token}\t{score}\n" for doc, token, score in tfidf_results
         )

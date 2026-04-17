@@ -1,6 +1,6 @@
 ﻿import matplotlib.pyplot as plt
 
-import common.constants as C
+import common.constants.file as F
 
 
 def _plot_2_bar_schema(labels, max_value, data, single_lambda_value, file_name):
@@ -39,7 +39,7 @@ def _plot_lemma_compression_ratio(sizes):
         default_corpus_len,
         filtered_sizes,
         lambda v, max_value: f"{v} ({(1 - (v / max_value) * 100):.2f}%)",
-        C.VOCAB_COMPRESSION_FILE,
+        F.VOCAB_COMPRESSION_FILE,
     )
 
 
@@ -55,7 +55,7 @@ def _plot_lemma_memory_usage(memory_usage):
         max(filtered_memory_usage),
         filtered_memory_usage,
         lambda v, max_value: f"{v:.2f}",
-        C.VOCAB_MEMORY_FILE,
+        F.VOCAB_MEMORY_FILE,
     )
 
 
@@ -69,7 +69,7 @@ def _plot_lemma_execution_time(times):
         max(times),
         times,
         lambda v, max_value: f"{v:.2f} s",
-        C.EXECUTION_TIME_BAR,
+        F.EXECUTION_TIME_BAR,
     )
 
 
@@ -99,7 +99,7 @@ def _plot_lemma_size(sizes):
         )
 
     plt.tight_layout()
-    plt.savefig(C.VOCAB_SIZE_FILE)
+    plt.savefig(F.VOCAB_SIZE_FILE)
     plt.close()
 
 

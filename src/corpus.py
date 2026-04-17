@@ -1,6 +1,6 @@
 import xml.etree.ElementTree as ET
 
-import common.constants as C
+import common.constants.file as F
 from loader.html_parser import parse_all_file_raw_data
 
 
@@ -82,4 +82,4 @@ def create_corpus():
     """
     parsed_file_data = parse_all_file_raw_data()
 
-    build_xml_root(parsed_file_data, C.CORPUS_FILE)
+    build_xml_root(parsed_file_data, F.CORPUS_FILE)

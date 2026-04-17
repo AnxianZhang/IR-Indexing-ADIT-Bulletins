@@ -3,7 +3,7 @@ import tracemalloc
 
 import spacy
 
-import common.constants as C
+import common.constants.file as F
 from common.copus_extractor import extract_unique_words
 
 
@@ -16,7 +16,7 @@ def _create_lemme_with_spacy(token_list):
     nlp = spacy.load("fr_core_news_sm")
     unique_lemmas = set()
 
-    with open(C.SPACY_FILE, "w", encoding="utf8") as f:
+    with open(F.SPACY_FILE, "w", encoding="utf8") as f:
         tracemalloc.start()
         doc = nlp(" ".join(token_list))
 
@@ -42,7 +42,7 @@ def _create_stem_with_snowball(token_list, stemmer):
     start_time = time.perf_counter()
     unique_stems = set()
 
-    with open(C.SNOWBALL_FILE, "w", encoding="utf-8") as f:
+    with open(F.SNOWBALL_FILE, "w", encoding="utf-8") as f:
         tracemalloc.start()
 
         for word in token_list:

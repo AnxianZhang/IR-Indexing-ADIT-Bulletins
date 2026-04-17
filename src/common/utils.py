@@ -1,6 +1,6 @@
 ﻿import os
 
-import common.constants as C
+import common.constants.directory as D
 
 
 def create_all_needed_directories():
@@ -9,10 +9,10 @@ def create_all_needed_directories():
     """
 
     for folder in [
-        C.OUTPUT_DIR,
-        C.DATA_DIR,
-        C.STATS_DIR,
-        C.DIAGRAM_DIR,
-        C.INVERTED_DIR,
+        D.OUTPUT_DIR,
+        D.DATA_DIR,
+        D.STATS_DIR,
+        D.DIAGRAM_DIR,
+        D.INVERTED_DIR,
     ]:
         os.makedirs(folder, exist_ok=True)
