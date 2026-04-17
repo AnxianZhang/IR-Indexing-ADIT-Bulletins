@@ -79,7 +79,7 @@ De plus, cet algorithme permet d'optimiser la taille finale de nos index invers�
 
 \section{Enrichissement de l'anti-dictionnaire}\label{sec:enrichissement-de-l'anti-dictionnaire}
 Grâce à l'utilisation du \textit{stemmer}, environ \textbf{37 \%} des mots uniques ont été compressés.
-Cela signifie que le processus a permis de « fusionner » de nombreux termes partageant une même racine sémantique.
+Cela signifie que le processus a permis de "fusionner" de nombreux termes partageant une même racine sémantique.
 
 Cette réduction du vocabulaire a une conséquence sur la structure de notre anti-dictionnaire.
 En effet, de nouveaux termes peuvent désormais franchir le seuil (\textbf{0.55}) que nous avons définis plus tôt et être
@@ -100,8 +100,7 @@ termes non porteurs de sens a nettement augmenté suite au processus de racinisa
 En consultant le fichier \texttt{lemmas\_idf\_weights.tsv} montre que la fusion des racines a mécaniquement augmenté le
 score IDF de certains mots de liaison, les rapprochant du seuil de \textbf{0,55}.
 Pour garantir la pertinence de l'index et mieux filtrer ces termes vides, nous avons relevé ce seuil à \textbf{0,60}.
-Ce réglage permet d'exclure la majorité des mots outils tout en préservant les termes porteurs de sens.
-
+Ce réglage exclut la majorité des mots outils tout en préservant les termes porteurs de sens.
 Puis nous avons généré, dans le fichier \texttt{lemmatised\_corpus\_filtered.xml}, le corpus doublement filtré.
 
 
@@ -115,3 +114,20 @@ Nous avons décidé d'uniquement inverser le contenu de 4 balises :
     \item \textbf{date} : permet d'intégrer un filtrage chronologique et une recherche par période.
     \item \textbf{auteur} : essentiel pour les recherches liées à l'origine du document.
 \end{itemize}
+
+Les autres balises n'ont pas été intégrées car elles sont jugées secondaires, l'utilisateur cible ses recherches
+prioritairement sur le contenu sémantique plutôt que sur des métadonnées hors contexte.\\
+
+Bien que rapides à implémenter, nos index inversés actuels sont sujets aux \textbf{faux positifs}.
+En effet, notre approche s'apparente à une recherche \textbf{booléenne} : le système valide la présence des termes
+via un "ET" logique, sans tenir compte de leur ordre ou de leur proximité.
+Ce mécanisme permet l'insertion de termes parasites entre les mots clés, retournant ainsi des résultats hors contexte.
+Une solution possible consisterait à coupler deux types d'indexation :
+\begin{itemize}
+    \item \textbf{L'index de position :} pour vérifier la contiguïté des mots par un calcul sur leurs indices
+    \item \textbf{L'index bimots :} accès direct aux expressions fréquentes directement dans le vocabulaire \\
+\end{itemize}
+
+Enfin, l'ajout d'une pondération par champ qui optimiserait la pertinenced d'un terme présent dans le \texttt{<titre>}
+devrait être plus important que \texttt{<text>}.
+Cette distinction permet de prioriser les documents dont le sujet est central plutôt que ceux contenant une simple mention.
