@@ -1,0 +1,2 @@
+﻿IMG_EXTENSION = ".jpg"
+FILES_EXTENSION = ".tsv"

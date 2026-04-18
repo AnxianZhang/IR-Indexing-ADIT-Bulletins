@@ -1,6 +1,6 @@
 ﻿from collections import defaultdict
 
-import common.constants as C
+import common.constants.file as F
 
 
 # pylint: disable=too-few-public-methods
@@ -47,7 +47,7 @@ class TermFrequencyBuilder(TSVParser):
     """
 
     def __init__(self):
-        super().__init__(C.TOKEN_FILE)
+        super().__init__(F.TOKEN_FILE)
 
     def _initialize_data(self):
         return defaultdict(int)
@@ -65,7 +65,7 @@ class TokenFrequencyInOneDocument(TSVParser):
     """
 
     def __init__(self):
-        super().__init__(C.TF_FILE)
+        super().__init__(F.TF_FILE)
 
     def _initialize_data(self):
         return defaultdict(int)
@@ -90,7 +90,7 @@ class IdfData(TSVParser):
     """
 
     def __init__(self):
-        super().__init__(C.IDF_FILE)
+        super().__init__(F.IDF_FILE)
 
     def _initialize_data(self):
         return defaultdict(float)
@@ -109,3 +109,14 @@ class TfIdfData(TSVParser):
 
     def _process_row(self, data, item):
         data[(item[0], item[1])] = float(item[2])
+
+
+class SnowballLemmaData(TSVParser):
+    def __init__(self):
+        super().__init__(F.SNOWBALL_FILE)
+
+    def _initialize_data(self):
+        return defaultdict(str)
+
+    def _process_row(self, data, item):
+        data[item[0]] = item[1]

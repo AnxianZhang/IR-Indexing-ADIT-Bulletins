@@ -2,7 +2,7 @@
 
 import matplotlib.pyplot as plt
 
-import common.constants as C
+import common.constants.file as F
 import loader.tsv_parser as swp
 import loader.xlm_parser as xlmp
 from common.copus_extractor import extract_token
@@ -38,7 +38,7 @@ def _handle_filtered_corpus(dict_ranks):
     from the baseline distribution.
     """
 
-    filtered_tokens = extract_token(xlmp.get_corpus_data(C.FILTERED_CORPUS_FILE))
+    filtered_tokens = extract_token(xlmp.get_corpus_data(F.FILTERED_CORPUS_FILE))
     filtered_counts = Counter([x[1] for x in filtered_tokens])
 
     filtered_ranks = []
@@ -112,7 +112,7 @@ def _generate_corpus_zipf_mandelbrot_distribution():
         (raw_ranks, raw_frequencies),
         "purple",
         "Raw corpus",
-        C.ZIPF_RAW_DISTRIBUTION_FILE,
+        F.ZIPF_RAW_DISTRIBUTION_FILE,
         "Zipf: Raw Corpus Only",
     )
 
@@ -120,7 +120,7 @@ def _generate_corpus_zipf_mandelbrot_distribution():
         (filtered_ranks, filtered_frequencies),
         "skyblue",
         "Filtered corpus",
-        C.ZIPF_FILTERED_DISTRIBUTION_FILE,
+        F.ZIPF_FILTERED_DISTRIBUTION_FILE,
         "Zipf: Filtered Corpus Only",
     )
 
@@ -155,7 +155,7 @@ def _generate_corpus_zipf_mandelbrot_distribution():
     plt.ylabel("Frequency (log)")
     plt.legend()
     plt.grid(True, which="both", ls="-", alpha=0.1)
-    plt.savefig(C.ZIPF_SUPERPOSED_DISTRIBUTION_FILE, dpi=300)
+    plt.savefig(F.ZIPF_SUPERPOSED_DISTRIBUTION_FILE, dpi=300)
     plt.close()
 
 
@@ -205,7 +205,7 @@ def _plot_superposed_distribution(scores):
     plt.xlabel("TF-IDF Score")
     plt.ylabel("Number of words")
     plt.legend()
-    plt.savefig(C.TFIDF_COMPARISON, dpi=300)
+    plt.savefig(F.TFIDF_COMPARISON, dpi=300)
     plt.close()
 
 
@@ -216,14 +216,14 @@ def generate_corpus_statistics():
 
     _generate_corpus_zipf_mandelbrot_distribution()
 
-    tfidf_data = swp.TfIdfData(C.TFIDF_FILE).get_data()
+    tfidf_data = swp.TfIdfData(F.TFIDF_FILE).get_data()
     default_scores = [score for score in tfidf_data.values() if score > 0]
-    _plot_tfidf_distribution(default_scores, C.TFIDF_PLOT, C.TFIDF_HIST)
+    _plot_tfidf_distribution(default_scores, F.TFIDF_PLOT, F.TFIDF_HIST)
 
-    lammatised_tfidf_data = swp.TfIdfData(C.LEMMAS_TFIDF_FILE).get_data()
+    lammatised_tfidf_data = swp.TfIdfData(F.LEMMAS_TFIDF_FILE).get_data()
     lammatised_scores = [score for score in lammatised_tfidf_data.values() if score > 0]
     _plot_tfidf_distribution(
-        lammatised_scores, C.LEMMTISED_TFIDF_PLOT, C.LEMMTISED_TFIDF_HIST
+        lammatised_scores, F.LEMMTISED_TFIDF_PLOT, F.LEMMTISED_TFIDF_HIST
     )
 
     _plot_superposed_distribution([default_scores, lammatised_scores])

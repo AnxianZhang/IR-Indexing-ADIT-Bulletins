@@ -1,6 +1,6 @@
 ﻿from collections import defaultdict
 
-import common.constants as C
+import common.constants.file as F
 import loader.xlm_parser as xmlp
 
 
@@ -29,15 +29,15 @@ def create_all_inverted_index():
     Create an inverted index for each important category
     """
 
-    lemma_corpus_data = xmlp.get_corpus_data(C.LEMMATISED_FILTERED_CORPUS_FILE)[
+    lemma_corpus_data = xmlp.get_corpus_data(F.LEMMATISED_FILTERED_CORPUS_FILE)[
         "document"
     ]
 
     important_xml_tags = [
-        ("titre", C.TITLE_II_FILE),
-        ("texte", C.TEXT_II_FILE),
-        ("date", C.DATE_II_FILE),
-        ("auteur", C.AUTHOR_II_FILE),
+        ("titre", F.TITLE_II_FILE),
+        ("texte", F.TEXT_II_FILE),
+        ("date", F.DATE_II_FILE),
+        ("auteur", F.AUTHOR_II_FILE),
     ]
 
     for tag, file_name in important_xml_tags:

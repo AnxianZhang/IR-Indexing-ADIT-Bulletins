@@ -1,9 +1,9 @@
 ﻿import re
 
-import common.constants as C
+import common.constants.file as F
 import loader.tsv_parser as swp
 import loader.xlm_parser as xlmp
-import corpus
+from core import corpus
 
 
 def _build_stop_words(global_frequency, idf_file, threshold=0.60, min_count=2):
@@ -76,7 +76,7 @@ def generate_filtered_corpus():
     """
     Simple filtering.
     """
-    _process_corpus(C.IDF_FILE, C.FILTERED_CORPUS_FILE, _substitute)
+    _process_corpus(F.IDF_FILE, F.FILTERED_CORPUS_FILE, _substitute)
 
 
 def generate_final_lemmatized_corpus(stemmer):
@@ -85,7 +85,7 @@ def generate_final_lemmatized_corpus(stemmer):
     """
 
     _process_corpus(
-        C.LEMMAS_IDF_FILE,
-        C.LEMMATISED_FILTERED_CORPUS_FILE,
+        F.LEMMAS_IDF_FILE,
+        F.LEMMATISED_FILTERED_CORPUS_FILE,
         lambda text, sw: _substitute_and_lemmatise(text, sw, stemmer),
     )

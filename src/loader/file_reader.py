@@ -1,6 +1,6 @@
 import os
 
-import common.constants as C
+import common.constants.directory as D
 
 
 def get_file_data(path):
@@ -33,7 +33,7 @@ def get_all_file_data():
     """
 
     data = []
-    for file in os.listdir(C.INPUT_DIR):
+    for file in os.listdir(D.INPUT_DIR):
         if file.endswith(".htm"):
-            data.append(get_file_data(C.INPUT_DIR + file))
+            data.append(get_file_data(D.INPUT_DIR + file))
     return data
