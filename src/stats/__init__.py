@@ -1,0 +1,2 @@
+﻿from .corpus_analyser import generate_corpus_statistics
+from .lemmas_analyser import generate_lemma_statistics

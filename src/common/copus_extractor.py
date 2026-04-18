@@ -1,6 +1,7 @@
 ﻿import re
 
 import common.constants.file as F
+import common.constants.regex as R
 import loader.xlm_parser as xlmp
 
 
@@ -16,7 +17,7 @@ def extract_token(corpus):
         title = doc.get("titre", "")
         text = doc.get("texte", "")
 
-        words = re.findall(r"\b[a-zA-Zàâçéèêëîïôûùüÿñ-]+\b", f"{title} {text}")
+        words = re.findall(R.EXTRACT_ALL, f"{title} {text}")
 
         for word in words:
             token_list.append((article_id, word))

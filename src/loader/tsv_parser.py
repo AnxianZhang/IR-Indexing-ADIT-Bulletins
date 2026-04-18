@@ -109,3 +109,14 @@ class TfIdfData(TSVParser):
 
     def _process_row(self, data, item):
         data[(item[0], item[1])] = float(item[2])
+
+
+class SnowballLemmaData(TSVParser):
+    def __init__(self):
+        super().__init__(F.SNOWBALL_FILE)
+
+    def _initialize_data(self):
+        return defaultdict(str)
+
+    def _process_row(self, data, item):
+        data[item[0]] = item[1]
