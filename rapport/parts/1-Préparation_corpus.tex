@@ -1,20 +1,26 @@
 \chapter{Préparation du corpus}\label{ch:preparation-du-corpus}
 L'objectif de ce TD est de préparer un corpus d'articles en vue de son indexation.
-Ces articles sont extraits de bulletins électroniques diffusés par l'ADIT. Le traitement consiste à extraire les méta-informations des fichiers HTML pour les rassembler dans un fichier unique structuré au format XML.
+Ces articles sont extraits de bulletins électroniques diffusés par l'ADIT.
+Le traitement consiste à extraire les méta-informations et les contenus des fichiers HTML pour les rassembler dans un
+fichier unique structuré au format XML.
+L'ensemble des extractions indiquées ci-dessous sont réalisées dans le fichier \texttt{loader/html\_parser.py}.
+
 
 \section{Extraction des Identifiants}\label{sec:extraction-des-identifiants}
+
 \paragraph{Numéro d'Article}
 Le numéro de l'article est extrait du bloc de contact.
 L'expression régulière cible spécifiquement la chaîne \texttt{ADIT :} suivie d'une balise \texttt{<a>} pour éviter de capturer d'autres numéros.
 \begin{tcolorbox}[colback=grisClairUTC!20, colframe=grisUTC, title=Regex - Numéro d'Article]
-\verb|ADIT\s*:\s*</span>\s*<a[^>]*>\s*<span[^>]*>(\d+)|
+    \verb|ADIT\s*:\s*</span>\s*<a[^>]*>\s*<span[^>]*>(\d+)|
 \end{tcolorbox}
 
 \paragraph{Numéro de Bulletin}
 Le numéro du bulletin est extrait de l'en-tête, directement caractérisé par la chaîne \texttt{BE France}.
 \begin{tcolorbox}[colback=grisClairUTC!20, colframe=grisUTC, title=Regex - Numéro de Bulletin]
-\verb|BE France[^\d]*(\d+)|
+    \verb|BE France[^\d]*(\d+)|
 \end{tcolorbox}
+
 
 \section{Extraction des Métadonnées}\label{sec:extraction-des-metadonnees}
 
@@ -23,15 +29,17 @@ La date du bulletin doit figurer au format jj/mm/aaaa.
 Elle est localisée dans le pied de page HTML, après la mention "Origine".
 Plutôt que de conserver la chaîne brute, l'extraction transite par un objet \texttt{datetime} Python pour valider son intégrité.
 \begin{tcolorbox}[colback=grisClairUTC!20, colframe=grisUTC, title=Regex - Date]
-\verb|Origine\s*.*?\(([\d/]+)\)|
+    \verb|Origine\s*.*?\(([\d/]+)\)|
 \end{tcolorbox}
 %\newpage
+
 \paragraph{Titre et Rubrique}
 Le titre et la rubrique (ex: focus, actualité innovation, etc.) disposent d'identifiants CSS uniques dans la structure HTML. Un post-traitement avec la méthode \texttt{html.unescape} est systématiquement appliqué pour convertir les entités textuelles.
 \begin{tcolorbox}[colback=grisClairUTC!20, colframe=grisUTC, title=Regex - Titre (style17) et Rubrique (style42)]
-\verb|<span\s+class="style17">\s*([^<]+?)\s*</span>|\\
-\verb|<span\s+class="style42">\s*([^<]+?)\s*<br\s*/?>|
+    \verb|<span\s+class="style17">\s*([^<]+?)\s*</span>|\\
+    \verb|<span\s+class="style42">\s*([^<]+?)\s*<br\s*/?>|
 \end{tcolorbox}
+
 
 \section{Extraction du Contenu et Multimédia}\label{sec:extraction-du-contenu-et-multimedia}
 
@@ -39,16 +47,17 @@ Le titre et la rubrique (ex: focus, actualité innovation, etc.) disposent d'ide
 Le texte utile débute juste après le paragraphe contenant l'URL source.
 Une Regex large capture le bloc entier, puis les balises \texttt{<br>} sont converties en sauts de ligne réels et les conteneurs \texttt{<div>} parasites sont supprimés.
 \begin{tcolorbox}[colback=grisClairUTC!20, colframe=grisUTC, title=Regex - Texte de l'Article]
-\verb|<p class="style93">.*?</p>\s*<p[^>]*>(.*?)</td>|
+    \verb|<p class="style93">.*?</p>\s*<p[^>]*>(.*?)</td>|
 \end{tcolorbox}
 
 \paragraph{Images et Légendes}
 Un article pouvant contenir zéro, une ou plusieurs images, l'expression régulière globale est évitée au profit d'un découpage séquentiel.
-Le texte est segmenté avec \texttt{split('<img ')} puis itéré.
+Le texte est segmenté avec \texttt{split("<img")} puis itéré.
 Les éléments d'interface sont ignorés via filtrage, et la légende est capturée jusqu'au prochain \texttt{</div>}.
 \begin{tcolorbox}[colback=grisClairUTC!20, colframe=grisUTC, title=Regex - URL de l'image]
-\verb|src="([^"]+\.(?:jpg|jpeg))"|
+    \verb|src="([^"]+\.(?:jpg|jpeg))"|
 \end{tcolorbox}
+
 
 \section{Extraction des Auteurs et Contacts}\label{sec:extraction-des-auteurs-et-contacts}
 
@@ -56,13 +65,14 @@ Les éléments d'interface sont ignorés via filtrage, et la légende est captur
 L'objectif est de retrouver l'auteur de l'article ainsi que toutes les informations de contact.
 Le code localise ces données en cherchant les mots-clés \texttt{contacts?} ou \texttt{Rédacteur?}, suivis immédiatement par un bloc de texte défini par la classe CSS \texttt{style44}. Ce bloc est ensuite nettoyé (conversion des balises \texttt{<br>} en sauts de ligne, normalisation des tirets et suppression des balises HTML restantes) pour être traité de manière séquentielle, ligne par ligne.
 \begin{tcolorbox}[colback=grisClairUTC!20, colframe=grisUTC, title=Regex - Blocs Auteur et Contact]
-\verb|pattern + r'.*?<p class="style44">.*?</p>'|
+    \verb|pattern + r'.*?<p class="style44">.*?</p>'|
 \end{tcolorbox}
 %\newpage
+
 \paragraph{Extraction Granulaire des Données}
 Afin de faciliter la récupération ultérieure des données, nous avons décidé d'extraire les différentes informations associées à une personne.
 \begin{tcolorbox}[colback=grisClairUTC!20, colframe=grisUTC, title=Regex - Coordonnées]
-\textbf{Email :} \verb|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|\\
-\textbf{Téléphone :} \verb|(\+33\s?\(0\)?\s?[1-9](?:[\s.-]?\d{2}){4})|\\
-\textbf{Site Web :} \verb|https?://[^\s<>"]+|
+    \textbf{Email :} \verb|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|\\
+    \textbf{Téléphone :} \verb|(\+33\s?\(0\)?\s?[1-9](?:[\s.-]?\d{2}){4})|\\
+    \textbf{Site Web :} \verb|https?://[^\s<>"]+|
 \end{tcolorbox}

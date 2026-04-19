@@ -12,16 +12,16 @@ le ramener à sa forme canonique (lemme).
 L'analyse comparative entre deux algorithmes de lemmatisation afin de justifier notre choix final va se porter sur la
 comparons ici \textbf{SpaCy} et \textbf{Snowball} (souvent qualifié de "stemmer" ou raciniseur).
 
-Les fonctions développées pour effectuer ces tests sont regroupées dans le module \texttt{lemmatiser.py}.
-La fonction principale, \texttt{lemmatise(stemmer)}, est appelée par le fichier \texttt{main.py}.
-Elle permet de mesurer et de récupérer deux indicateurs de performance clés pour chaque algorithme :
+Les fonctions pour effectuer ces tests sont regroupées dans le module \texttt{core.lemmatiser.py}.
+La fonction principale, \texttt{lemmatise()}, du fichier permet de mesurer et de récupérer deux indicateurs de performance clés pour chaque algorithme :
 \begin{itemize}
     \item {le temps d'exécution}
     \item {l'espace mémoire utilisé}
     \item {la taille de l'ensemble des lemmes générés}
 \end{itemize}
-L'analyse de ces données nous a permis d'établir un comparatif précis des performances de chaque outil et de
-sélectionner celui qui est le plus adapté à notre corpus.
+L'analyse de ces données, rendu possible via la génération de graphiques inscritent dans le fichier
+\texttt{stats.lemmas\_analyser.py} nous a permis d'établir un
+comparatif précis des performances de chaque outil et de sélectionner celui qui est le plus adapté à notre corpus.
 
 \subsection{Compression du vocabulaire}\label{subsec:compression-des-tokens}
 Les deux graphiques ci-dessous permettent de distinguer nettement la supériorité de l'algorithme \textbf{Snowball} en termes de réduction volumétrique.
@@ -105,7 +105,7 @@ Puis nous avons généré, dans le fichier \texttt{lemmatised\_corpus\_filtered.
 
 
 \section{Génération des fichiers inverses}\label{sec:generation-des-fichiers-inverses}
-La création des différent fichiers inversé est effectué dans le fichier \texttt{index\_inverter.py}.
+La création des différent fichiers inversé est effectué dans le fichier \texttt{core.index\_inverter.py}.
 Nous avons décidé d'uniquement inverser le contenu de 4 balises :
 
 \begin{itemize}

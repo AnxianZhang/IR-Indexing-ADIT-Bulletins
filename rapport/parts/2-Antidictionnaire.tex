@@ -19,12 +19,13 @@ Cela permet de s'assurer que les calculs de fréquence (TF) et de rareté (IDF) 
 
 
 \section{Création des scripts}\label{sec:creation-des-scripts}
-Nous avons créé une fonction de segmentation, nommée \texttt{segment()} dans le code.
+Nous avons créé une fonction, nommée \texttt{segment()} dans le fichier \texttt{core/segmenter.py}.
 Elle regroupe l'ensemble des instructions permettant la génération des différents indicateurs nécessaires à l'analyse statistique globale du corpus.
 Elle contient 4 étapes, décrites ci-dessous.
 
 \subsection{Tokenisation}\label{subsec:tokenisation}
-La première étape du traitement, réalisée via la fonction \texttt{\_extract\_token()}, consiste à extraire le texte brut de chaque article, incluant les titres et les contenus, à partir du fichier XML structuré.
+La première étape, via \texttt{extract\_token()}, du fichier \texttt{common/corpus\_extractor.py},
+consiste à extraire le texte brut de chaque article, incluant les titres et les contenus, à partir du fichier XML structuré.
 Une expression régulière est appliquée pour isoler les suites de caractères alphabétiques, incluant les spécificités
 de la langue française comme les accents, tout en excluant la majorité des ponctuations et les chiffres.
 \begin{tcolorbox}[colback=grisClairUTC!20, colframe=grisUTC, title=Regex - Tokenisation]
@@ -45,7 +46,8 @@ Le score obtenu est inversement proportionnel au nombre de documents contenant l
 Le fichier généré contenant les poids des termes est \texttt{idf.tsv}
 
 \subsection{Pondération}\label{subsec:ponderation}
-La pondération, implémentée dans la fonction \texttt{\_generate\_tfidf\_scores}, combine les mesures précédentes pour attribuer un score final à chaque couple mot-document.
+La pondération, implémentée dans la fonction \texttt{\_generate\_tfidf\_scores()}, combine les mesures précédentes
+pour attribuer un score final à chaque couple mot-document.
 En multipliant la fréquence locale (TF) par la rareté globale (IDF), cette méthode permet d'isoler les termes les plus représentatifs de chaque article tout en neutralisant le bruit linguistique.
 Ce calcul constitue la base de notre analyse pour identifier les mots à forte valeur informative et ceux devant être écartés.
 Nous stockerons alors : l'article du terme, le terme et le produit $tf \times idf$, dons les informations sont
@@ -53,13 +55,13 @@ générer dans fichier \texttt{tfidf.tsv}
 
 
 \section{Détermination de l'anti-dictionnaire}\label{sec:determination-de-l-anti-dictionnaire}
-Une fois l'ensemble des fichiers générés, nous avons analysé leur pertinence respective afin d'identifier les données les plus significatives pour l'analyse statistique et la construction de l'index.
+Une fois l'ensemble des fichiers générés, nous avons analysé leur pertinence respective (grâce aux schémas générés par les fonctions du module \texttt{stats.corpus\_analyser.py}) afin d'identifier les données les plus significatives pour l'analyse statistique et la construction de l'index.
 
-\paragraph{tokens.tsv}
+\paragraph{tokens\_list.tsv}
 Ce fichier constitue une étape intermédiaire brute.
 Bien qu'essentiel à la chaîne de traitement, il ne permet pas d'extraire de tendances directement, car il se contente de lister chaque occurrence de mot sans agrégation préalable.
 
-\paragraph{tf.tsv}
+\paragraph{tf\_counts.tsv}
 L'analyse des données contenues dans ce fichier permet d'observer une distribution conforme à la loi de Zipf : une minorité de mots, tels que les déterminants, les prépositions ou les conjonctions, s'accapare la majorité des occurrences totales.
 Ces termes se situent dans la zone supérieure gauche de la distribution représentée dans la figure \ref{fig:zipfD}.
 
@@ -76,7 +78,7 @@ C'est l'observation de ce sommet de la distribution qui nous permet d'isoler les
 
 \newpage
 
-\paragraph{idf.tsv}
+\paragraph{idf\_weights.tsv}
 La construction de l'index inversé permet de faire ressortir les termes rares en augmentant leur importance relative.
 Cette étape évite que les termes fréquents ne pèsent trop lourdement dans l'analyse, car la fréquence brute d'apparition ne rime pas nécessairement avec la pertinence sémantique.
 
@@ -89,7 +91,7 @@ Si l'on applique cette formule au token "de" par exemple, nous constatons qu'il 
 Cette différence d'échelle permet de séparer numériquement le bruit linguistique des termes porteurs de contenu.
 L'analyse de ces scores confirme que les mots situés sous le seuil de signification minimale sont les candidats idéaux pour l'anti-dictionnaire.
 
-\paragraph{tfidf.tsv}
+\paragraph{tfidf\_scores.tsv}
 Le produit entre le TF et l'IDF est une mesure statistique utilisée pour évaluer l'importance d'un mot dans un document par rapport à l'ensemble du corpus.
 Nous avons analysé les informations fournies par ce score en produisant une distribution des scores TF-IDF visible
 dans la figure \ref{fig:tfidf_hist}, ainsi qu'une visualisation de la répartition de l'importance des mots via l'histogramme qui dans la figure \ref{fig:tfidf_hist}.
@@ -130,8 +132,8 @@ l'ensemble du corpus, car nos documents se basent sur des articles précis.
 \paragraph{Substitution}
 L'ensemble des termes remplissant les deux conditions ci-dessus sera placé dans notre anti-dictionnaire pour épurer l'index des mots de liaison.
 Cette démarche permet de ne conserver que les termes qui portent réellement le sens du contenu.
-Une fois la suppression effectuée (avec la fonction \texttt{stop\_word.generat\_filtered\_corpus} ), nous avons tracé un
-nouveau nuage de points (figure \ref{fig:zipfSD}) afin de visualiser les différents tokens qui ont été retirés du
+Une fois la suppression effectuée (avec la fonction \texttt{generat\_filtered\_corpus()}), du fichier \texttt{core/stop\_word.py}, nous
+avons tracé un nouveau nuage de points (figure \ref{fig:zipfSD}) afin de visualiser les différents tokens qui ont été retirés du
 corpus initial.
 
 \begin{figure}[H]
