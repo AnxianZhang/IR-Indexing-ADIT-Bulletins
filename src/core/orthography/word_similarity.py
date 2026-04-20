@@ -7,7 +7,7 @@ def _process_normal_prefix_score(_lex_word: str, _raw_word: str) -> float:
     """
 
     i: int = 0
-    while _raw_word[i] == _lex_word[i] and i < min(len(_lex_word), len(_raw_word)):
+    while _raw_word[i] == _lex_word[i] and i < min(len(_lex_word), len(_raw_word)) - 1:
         i += 1
 
     return i / max(len(_lex_word), len(_raw_word))

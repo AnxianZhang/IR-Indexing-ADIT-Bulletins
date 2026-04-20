@@ -85,7 +85,7 @@ def process_query(
             print("Auto-correction (single candidate) :")
             print(f" - word : {raw_word}")
             print(f" - to stem : {corrected_word}")
-            print(f" - probability : {probability * 100}%")
+            print(f" - probability : {probability * 100:.2f}%")
 
             final_result.append(corrected_word)
 
@@ -98,7 +98,7 @@ def process_query(
             print("Levenshtein decided the correction (multiple candidates) :")
             print(f" - best match : {word}")
             print(f" - Levenshtein distance : {dist}")
-            print(f" - probability : {probability * 100}%")
+            print(f" - probability : {probability * 100:.2f}%")
             print(f" - with stem : {lexicon[word]}")
 
             final_result.append(lexicon[word])
