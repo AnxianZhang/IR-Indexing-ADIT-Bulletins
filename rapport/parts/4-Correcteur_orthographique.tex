@@ -1,0 +1,55 @@
+﻿\chapter{Correcteur orthographique}\label{ch:correcteur-orthographique}
+Nous disposons désormais de l'ensemble des éléments nécessaires à la mise en place d'un correcteur orthographique.
+La logique de cette fonctionnalité est implémentée dans le module \texttt{core/orthography}, dont la fonction principal
+est \texttt{process\_query()} dans le fichier \texttt{correction.py}.
+
+
+\section{Etapes de mise en place du correcteur}\label{sec:etapes-de-mise-en-place-du-correcteur}
+Le développement respecte les consignes de l'énoncé du TD, soit :
+\begin{enumerate}
+    \item \textbf{saisie :} récupération de la requête utilisateur via l'stdin
+    \item \textbf{prétraitement :} tokenisation et lemmatisation de la requête
+    \item \textbf{analyse et correction :} identification des termes, application d'une recherche par préfixe et
+    distance de Levenshtein pour la correction des fautes de frappe.
+\end{enumerate}
+
+
+\section{Une faille dans la recherche par préfixe}\label{sec:une-faille-dans-la-recherche-par-prefix}
+La méthode de recherche par préfixe présente une vulnérabilité structurelle.
+En effet, l'algorithme actuel repose sur une comparaison séquentielle des caractères en partant de la gauche.
+Tant que les caractères coïncident, le taux de similitude augmente, à l'inverse elle s'arrête.
+
+Cette approche est efficace si la faute de frappe se situe en fin de mot.
+En revanche, si l'erreur survient dans la première moitié du terme, le taux de similitude baisse considérablement,
+jusqu'à devenir nul si la faute porte sur le premier caractère.
+Prenons l'exemple du mot \textbf{technologie} :
+\begin{itemize}
+    \item \textbf{technologi} (erreur en fin de mot) : la similitude est d'environ 81,81\%
+    \item \textbf{technslogie} (erreur au milieu) : ~41,66\%
+    \item \textbf{tehnlogie} (erreur précoce) : ~ 16,66\%
+    \item \textbf{rechnologie} (erreur sur le premier caractère) : 0\%.
+\end{itemize}
+
+
+\section{Solution proposée : l'approche par N-grammes}\label{sec:solution-apporte}
+Pour résoudre ce problème, il est nécessaire d'adopter une méthode de comparaison qui ne se base pas sur
+l'ordonnancement des caractères.
+Nous avons donc pensé à l'utilisation des \textbf{bigrammes}.
+
+Cette approche permet de décomposer chaque mot en un ensemble de sous-chaînes.
+La similarité n'est plus calculée sur la position des lettres, mais sur le nombre de segments communs entre le mot
+saisi ($|Q|$) et les termes du lexique ($|L|$).
+Pour quantifier cette proximité, nous utilisons le coefficient de Dice, dont la formule est la suivante :
+\[S = \frac{2 \times |Q \cap L|}{|Q| + |L|}\]
+
+Grâce à cette méthode, en reprenant les fautes de frappe présentées précédemment, nous voyons que
+le taux de similitude reste élevé, quelle que soit la position de l'erreur :
+\begin{multicols}{2}
+    \begin{itemize}
+        \item \textbf{technologi} : ~86.96\%
+        \item \textbf{technslogie} : ~83.33\%
+        \columnbreak
+        \item \textbf{tehnlogie} : ~72,72\%
+        \item \textbf{rechnologie} : ~83.33\%
+    \end{itemize}
+\end{multicols}
