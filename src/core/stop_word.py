@@ -71,20 +71,23 @@ def _process_corpus(input_idf_file, output_xml_file, processing_func):
 
     corpus.build_xml_root(documents, output_xml_file)
 
+    return stop_words
+
 
 def generate_filtered_corpus():
     """
-    Simple filtering.
+    Simple filtering, then return stop word.
     """
-    _process_corpus(F.IDF_FILE, F.FILTERED_CORPUS_FILE, _substitute)
+
+    return _process_corpus(F.IDF_FILE, F.FILTERED_CORPUS_FILE, _substitute)
 
 
 def generate_final_lemmatized_corpus(stemmer):
     """
-    Lemmatisation + Filtering.
+    Lemmatisation + Filtering, then return stop word.
     """
 
-    _process_corpus(
+    return _process_corpus(
         F.LEMMAS_IDF_FILE,
         F.LEMMATISED_FILTERED_CORPUS_FILE,
         lambda text, sw: _substitute_and_lemmatise(text, sw, stemmer),

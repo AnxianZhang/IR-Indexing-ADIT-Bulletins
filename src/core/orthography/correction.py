@@ -34,8 +34,44 @@ def _levenshtein_distance(s1: str, s2: str) -> int:
     return dist[len(s1)][len(s2)]
 
 
+def _process_correction(
+    lexicon: dict[str, str],
+    candidates: [],
+    final_result: [],
+    raw_word: str,
+):
+    if len(candidates) == 1:
+        corrected_word, probability = candidates[0]
+
+        print("Auto-correction (single candidate) :")
+        print(f" - word : {raw_word}")
+        print(f" - to stem : {corrected_word}")
+        print(f" - probability : {probability * 100:.2f}%")
+
+        final_result.append(corrected_word)
+
+    elif len(candidates) > 1:
+        dist, best_match = min(
+            (_levenshtein_distance(raw_word, c), c) for c in candidates
+        )
+        word, probability = best_match
+
+        print("Levenshtein decided the correction (multiple candidates) :")
+        print(f" - best match : {word}")
+        print(f" - Levenshtein distance : {dist}")
+        print(f" - probability : {probability * 100:.2f}%")
+        print(f" - with stem : {lexicon[word]}")
+
+        final_result.append(lexicon[word])
+
+    else:
+        print("Unable to correct")
+        final_result.append(f"[{raw_word}?]")
+
+
 def process_query(
     stemmer,
+    stop_words: [],
     proximity_threshold: float = 0.75,
     min_threshold: int = 3,
     max_threshold: int = 4,
@@ -75,37 +111,15 @@ def process_query(
             final_result.append(stemmer.stem(raw_word))
             continue
 
+        if raw_word in stop_words:
+            print("Word not preserved, because it is in stop words")
+            continue
+
         candidates: [] = word_similarity.process_prefix_search(
             lexicon_bigrams, raw_word, proximity_threshold, min_threshold, max_threshold
         )
 
-        if len(candidates) == 1:
-            corrected_word, probability = candidates[0]
-
-            print("Auto-correction (single candidate) :")
-            print(f" - word : {raw_word}")
-            print(f" - to stem : {corrected_word}")
-            print(f" - probability : {probability * 100:.2f}%")
-
-            final_result.append(corrected_word)
-
-        elif len(candidates) > 1:
-            dist, best_match = min(
-                (_levenshtein_distance(raw_word, c), c) for c in candidates
-            )
-            word, probability = best_match
-
-            print("Levenshtein decided the correction (multiple candidates) :")
-            print(f" - best match : {word}")
-            print(f" - Levenshtein distance : {dist}")
-            print(f" - probability : {probability * 100:.2f}%")
-            print(f" - with stem : {lexicon[word]}")
-
-            final_result.append(lexicon[word])
-
-        else:
-            print("Unable to correct")
-            final_result.append(f"[{raw_word}?]")
+        _process_correction(lexicon, candidates, final_result, raw_word)
 
     print(f"\nFinal corrected query: {' '.join(final_result)}")
 
