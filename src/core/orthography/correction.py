@@ -40,6 +40,10 @@ def _process_correction(
     final_result: [],
     raw_word: str,
 ):
+    """
+    Function, that correct the word by choosing one candidate between many.
+    """
+
     if len(candidates) == 1:
         corrected_word, probability = candidates[0]
 
