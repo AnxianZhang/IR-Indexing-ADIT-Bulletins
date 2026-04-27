@@ -1,4 +1,5 @@
 ﻿import core.orthography.bigrams_generator as o_utils
+from core.orthography import threshold
 
 
 def _process_normal_prefix_score(_lex_word: str, _raw_word: str) -> float:
@@ -25,11 +26,7 @@ def _bigrams_proximity_score(_query_bigrams: set[str], _lex_bigrams: set[str]) -
 
 
 def process_prefix_search(
-    lexicon_bigrams: dict[str, set[str]],
-    raw_word: str,
-    proximity_threshold: float,
-    min_threshold: int,
-    max_threshold: int,
+    lexicon_bigrams: dict[str, set[str]], raw_word: str
 ) -> [(str, str)]:
     """
     Return all candidates that are under proximity threshold
@@ -39,9 +36,9 @@ def process_prefix_search(
 
     for lex_word, lex_bigrams in lexicon_bigrams.items():
         if (
-            len(lex_word) < min_threshold
-            or len(raw_word) < min_threshold
-            or abs(len(lex_word) - len(raw_word)) > max_threshold
+            len(lex_word) < threshold.MIN
+            or len(raw_word) < threshold.MIN
+            or abs(len(lex_word) - len(raw_word)) > threshold.MAX
         ):
             continue
 
@@ -53,7 +50,7 @@ def process_prefix_search(
             o_utils.generate_bigrams(raw_word), lex_bigrams
         )
 
-        if current_lex_proximity >= proximity_threshold:
+        if current_lex_proximity >= threshold.PROXIMITY:
             candidates.append((lex_word, current_lex_proximity))
 
     return candidates

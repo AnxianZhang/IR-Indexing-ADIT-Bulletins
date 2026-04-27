@@ -67,6 +67,14 @@ def _extract_topics(text: str) -> tuple[str, [str]]:
 
 
 def _extract_temporal_constraints(text: str) -> tuple[str, any, any]:
+    """
+    Extract any data about dates, it takes in consideration :
+        - single year
+        - DD/MM/YYYY format
+        - day (number) + month (word) + year (number
+    If there is an interval, it takes it and split it in date_min & data_max
+    """
+
     d_min, d_max = None, None
     months = (
         r"(?:janvier|février|mars|avril|mai|juin|"
@@ -112,31 +120,16 @@ def _extract_temporal_constraints(text: str) -> tuple[str, any, any]:
     return text, d_min, d_max
 
 
-def extract_metadata(query: str) -> tuple[dict[str, any], str]:
+def extract_metadata(structured_data: dict[str, any], query: str) -> str:
     """
     Metadata extraction, limited to TD corpus
     """
 
-    metadata = {
-        "topics": [],
-        "date_min": None,
-        "date_max": None,
-        "has_image": None,
-        "title_only": False,
-        "excluded_keywords": [],
-    }
-
-    # Negative constraints
-    exclusion_match = re.search(r"(?i)(?:mais\s+pas|non\s+pas)\s+(.*)", query)
-    if exclusion_match:
-        metadata["excluded_keywords"].append(exclusion_match.group(1).strip())
-        query = query[: exclusion_match.start()]
-
-    query, metadata["has_image"] = _extract_image_filter(query)
-    query, metadata["title_only"] = _extract_title_filter(query)
-    query, metadata["topics"] = _extract_topics(query)
-    query, metadata["date_min"], metadata["date_max"] = _extract_temporal_constraints(
-        query
+    query, structured_data["has_image"] = _extract_image_filter(query)
+    query, structured_data["title_only"] = _extract_title_filter(query)
+    query, structured_data["topics"] = _extract_topics(query)
+    query, structured_data["date_min"], structured_data["date_max"] = (
+        _extract_temporal_constraints(query)
     )
 
-    return metadata, re.sub(r"\s+", " ", query).strip()
+    return re.sub(r"\s+", " ", query).strip()

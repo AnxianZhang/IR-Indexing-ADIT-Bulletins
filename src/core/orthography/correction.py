@@ -70,21 +70,12 @@ def _process_correction(
 
     else:
         print("Unable to correct")
-        final_result.append(f"[{raw_word}?]")
 
 
-def process_query(
-    stemmer,
-    stop_words: [],
-    proximity_threshold: float = 0.75,
-    min_threshold: int = 3,
-    max_threshold: int = 4,
-) -> list[str]:
+def process_query(stemmer, stop_words: [], user_query: str) -> [str]:
     """
     Analyzes and corrects the user query.
     """
-
-    user_query = input("Please enter your search query: ")
 
     lexicon = swp.SnowballLemmaData().get_data()
 
@@ -120,11 +111,11 @@ def process_query(
             continue
 
         candidates: [] = word_similarity.process_prefix_search(
-            lexicon_bigrams, raw_word, proximity_threshold, min_threshold, max_threshold
+            lexicon_bigrams, raw_word
         )
 
         _process_correction(lexicon, candidates, final_result, raw_word)
 
-    print(f"\nFinal corrected query: {' '.join(final_result)}")
+    print("--- End analyzing user query ---\n")
 
     return final_result

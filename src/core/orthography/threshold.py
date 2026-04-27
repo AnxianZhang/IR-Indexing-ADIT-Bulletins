@@ -1,0 +1,3 @@
+﻿PROXIMITY = 0.75
+MIN = 3
+MAX = 4
