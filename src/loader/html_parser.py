@@ -5,7 +5,7 @@ from datetime import datetime
 from loader import file_reader
 
 
-def _is_identity_info(text):
+def _is_identity_info(text: str) -> bool:
     """
     Filter out non-essential metadata and previously extracted contact info
 
@@ -17,12 +17,10 @@ def _is_identity_info(text):
     if "tél" in text or "email" in text or "@" in text or "http" in text:
         return False
 
-    if sum(c.isdigit() for c in text) > 5:
-        return False
-    return True
+    return not sum(c.isdigit() for c in text) > 5
 
 
-def _retrieve_person(line):
+def _retrieve_person(line: str) -> dict[str, str]:
     """
     Retrieve the data of a person, if it exists
     """
@@ -63,7 +61,7 @@ def _retrieve_person(line):
     }
 
 
-def _retrieve_people(html_content):
+def _retrieve_people(html_content: str) -> dict[str, [dict[str, str]]]:
     """
     Retrieves people data from html_content, it includes concat and author data
 
@@ -75,7 +73,7 @@ def _retrieve_people(html_content):
     # therefore the 2e one is systematically the author
     sections = {"contact": r"contacts?", "author": r"R(&eacute;|é)dacteur?"}
 
-    results = {"author": [], "contact": []}
+    results: dict[str, [dict[str, str]]] = {"author": [], "contact": []}
 
     for key, pattern in sections.items():
         block_match = re.search(
@@ -109,7 +107,7 @@ def _retrieve_people(html_content):
     return results
 
 
-def _retrieve_section_title(html_content):
+def _retrieve_section_title(html_content: str) -> str or None:
     """
     Filter out the main title of a html file
 
@@ -127,7 +125,7 @@ def _retrieve_section_title(html_content):
     return None
 
 
-def _retrieve_sections(html_content):
+def _retrieve_sections(html_content: str) -> str or None:
     """
     Retrieve file article from html_content.
 
@@ -145,7 +143,7 @@ def _retrieve_sections(html_content):
     return None
 
 
-def _retrieve_date(html_content):
+def _retrieve_date(html_content: str) -> str or None:
     """
     Retrieve file date from html_content and convert it to a date object.
     The convertion is deliberate, because we think that it can be useful in the future
@@ -173,7 +171,7 @@ def _retrieve_date(html_content):
     return None
 
 
-def _extract_images(html_content):
+def _extract_images(html_content: str) -> [dict[str, str or None]]:
     """
     Extract all images in article if it exists
 
@@ -182,7 +180,7 @@ def _extract_images(html_content):
     """
 
     bouts = html_content.split("<img ")[1:]
-    images_list = []
+    images_list: [dict[str, str or None]] = []
     for bout in bouts:
         src_match = re.search(r'src="([^"]+\.(?:jpg|jpeg))"', bout, re.IGNORECASE)
         if not src_match:
@@ -209,7 +207,7 @@ def _extract_images(html_content):
     return images_list
 
 
-def _extract_article_number(html_content):
+def _extract_article_number(html_content: str):
     """
     Extract article number from html content.
 
@@ -229,7 +227,7 @@ def _extract_article_number(html_content):
     return None
 
 
-def _extract_bulletin_number(html_content):
+def _extract_bulletin_number(html_content: str):
     """
     Extract bulletin number from html content.
 
@@ -244,7 +242,7 @@ def _extract_bulletin_number(html_content):
     return None
 
 
-def _extract_text(html_content):
+def _extract_text(html_content: str):
     """
     Extract text from html content
 
@@ -274,14 +272,14 @@ def _extract_text(html_content):
     return None
 
 
-def parse_all_file_raw_data():
+def parse_all_file_raw_data() -> [dict[str, any]]:
     """
     Transform all needed data from htm file to a dictionary
     :return: parsed htm data
     """
 
     all_raw_data = file_reader.get_all_file_data()
-    all_data = []
+    all_data: [dict[str, any]] = []
 
     for raw_data in all_raw_data:
         people_info = _retrieve_people(raw_data)

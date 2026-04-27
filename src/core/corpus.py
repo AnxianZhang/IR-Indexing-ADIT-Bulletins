@@ -1,20 +1,22 @@
 import xml.etree.ElementTree as ET
+from xml.etree.ElementTree import Element
 
 import common.constants.file as F
 from loader.html_parser import parse_all_file_raw_data
 
 
-def _create_xml_element(parent, tag, text):
+def _create_xml_element(parent: Element, tag: str, text: str) -> Element:
     """
     Helper function for creating an XML element
     """
 
     elem = ET.SubElement(parent, tag)
     elem.text = str(text) if text is not None else ""
+
     return elem
 
 
-def _handle_xml_images(parent, raw_images):
+def _handle_xml_images(parent: Element, raw_images: []):
     """
     Normalizes and appends image elements to the XML document.
     """
@@ -42,7 +44,7 @@ def _handle_xml_images(parent, raw_images):
             _create_xml_element(i_elem, "legendeImage", img.get("legendeImage", ""))
 
 
-def _handle_xml_contacts(parent, contacts):
+def _handle_xml_contacts(parent: Element, contacts: dict):
     """Normalizes and appends contact elements to the XML document."""
     if isinstance(contacts, dict):
         contacts = [contacts]
@@ -52,7 +54,7 @@ def _handle_xml_contacts(parent, contacts):
             _create_xml_element(c_elem, field, c.get(field, ""))
 
 
-def build_xml_root(data_list, file_name):
+def build_xml_root(data_list: [dict[str, any]], file_name: str):
     """
     Constructs a structured XML corpus from a list of document dictionaries
     while normalizing inconsistent nested data structures like contacts and images.

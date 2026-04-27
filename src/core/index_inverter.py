@@ -4,7 +4,9 @@ import common.constants.file as F
 import loader.xlm_parser as xmlp
 
 
-def _create_inverted_index_for_common_tag(lemma_corpus_data, tag, output_file_name):
+def _create_inverted_index_for_common_tag(
+    lemma_corpus_data: dict[str, any], tag: str, output_file_name: str
+):
     """
     Create an inverted index for a tag
     """
@@ -29,9 +31,9 @@ def create_all_inverted_index():
     Create an inverted index for each important category
     """
 
-    lemma_corpus_data = xmlp.get_corpus_data(F.LEMMATISED_FILTERED_CORPUS_FILE)[
-        "document"
-    ]
+    lemma_corpus_data: dict[str, any] = xmlp.get_corpus_data(
+        F.LEMMATISED_FILTERED_CORPUS_FILE
+    )["document"]
 
     important_xml_tags = [
         ("titre", F.TITLE_II_FILE),

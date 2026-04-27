@@ -8,7 +8,7 @@ import loader.xlm_parser as xlmp
 from common.copus_extractor import extract_token
 
 
-def _handle_default_corpus():
+def _handle_default_corpus() -> (dict[str, any], dict[str, int], [float], [int]):
     """
     Establishes the baseline Zipf distribution by calculating word
     frequencies and assigning a fixed rank to each token
@@ -18,9 +18,9 @@ def _handle_default_corpus():
     data = swp.TokenFrequencyInAllDocuments().get_data()
     sorted_raw = sorted(data.items(), key=lambda x: x[1], reverse=True)
 
-    dict_ranks = {}
-    raw_frequencies = []
-    raw_ranks = []
+    dict_ranks: dict[str, int] = {}
+    raw_frequencies: [float] = []
+    raw_ranks: [int] = []
 
     for i, (word, freq) in enumerate(sorted_raw):
         rank = i + 1
@@ -31,18 +31,20 @@ def _handle_default_corpus():
     return data, dict_ranks, raw_frequencies, raw_ranks
 
 
-def _handle_filtered_corpus(dict_ranks):
+def _handle_filtered_corpus(dict_ranks) -> ([int], [float], [float], Counter):
     """
     Processes the filtered corpus to extract global term frequencies
     and aligns them with their original ranks
     from the baseline distribution.
     """
 
-    filtered_tokens = extract_token(xlmp.get_corpus_data(F.FILTERED_CORPUS_FILE))
+    filtered_tokens: [int, str] = extract_token(
+        xlmp.get_corpus_data(F.FILTERED_CORPUS_FILE)
+    )
     filtered_counts = Counter([x[1] for x in filtered_tokens])
 
-    filtered_ranks = []
-    filtered_frequencies = []
+    filtered_ranks: [int] = []
+    filtered_frequencies: [float] = []
 
     for word, freq in filtered_counts.items():
         if word in dict_ranks:
@@ -52,14 +54,16 @@ def _handle_filtered_corpus(dict_ranks):
     return filtered_ranks, filtered_frequencies, filtered_counts
 
 
-def _handle_filtered_corpus_anomaly(data, filtered_counts, dict_ranks):
+def _handle_filtered_corpus_anomaly(
+    data, filtered_counts, dict_ranks
+) -> ([int], [float]):
     """
     Identifies tokens with higher frequencies in the filtered corpus than the raw baseline
     typically resulting from improved regex-based tokenization.
     """
 
-    f_ranks_anomalies = []
-    f_freqs_anomalies = []
+    f_ranks_anomalies: [int] = []
+    f_freqs_anomalies: [float] = []
 
     for word, freq in filtered_counts.items():
         if word in dict_ranks:

@@ -3,7 +3,7 @@ import os
 import common.constants.directory as D
 
 
-def get_file_data(path):
+def get_file_data(path) -> str:
     """
     Get the whole provided file content.
 
@@ -14,7 +14,7 @@ def get_file_data(path):
         return file.read()
 
 
-def get_corpus_out_xml_files():
+def get_corpus_out_xml_files() -> str:
     """
     Get the whole provided file content from the corpus.xml file.
 
@@ -25,7 +25,7 @@ def get_corpus_out_xml_files():
         return file.read()
 
 
-def get_all_file_data():
+def get_all_file_data() -> [str]:
     """
     Get the whole provided file content from all files within the specified directory.
 
@@ -36,4 +36,5 @@ def get_all_file_data():
     for file in os.listdir(D.INPUT_DIR):
         if file.endswith(".htm"):
             data.append(get_file_data(D.INPUT_DIR + file))
+
     return data
