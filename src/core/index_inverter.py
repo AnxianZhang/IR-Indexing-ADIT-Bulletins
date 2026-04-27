@@ -38,6 +38,7 @@ def create_all_inverted_index():
         ("texte", F.TEXT_II_FILE),
         ("date", F.DATE_II_FILE),
         ("auteur", F.AUTHOR_II_FILE),
+        ("rubrique", F.SECTION_II_FILE),
     ]
 
     for tag, file_name in important_xml_tags:

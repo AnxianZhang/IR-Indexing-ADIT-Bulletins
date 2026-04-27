@@ -26,4 +26,5 @@ stats.generate_lemma_statistics(lemma_stats_results)
 
 core.create_all_inverted_index()
 
-core.process_query(stemmer, stop_words)
+user_query = input("Please enter your query: ")
+core.handle_request(stemmer, stop_words, user_query)
