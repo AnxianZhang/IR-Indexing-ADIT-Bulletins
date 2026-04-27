@@ -6,13 +6,15 @@ import loader.xlm_parser as xlmp
 from core import corpus
 
 
-def _build_stop_words(global_frequency, idf_file, threshold=0.60, min_count=2):
+def _build_stop_words(
+    global_frequency: dict[str, any], idf_file: str, threshold=0.60, min_count=2
+) -> [str]:
     """
     Build a set of stop words from idf file where it is lower
     than the threshold of min_count
     """
 
-    stop_words = []
+    stop_words: [str] = []
 
     with open(idf_file, "r", encoding="utf-8") as f:
         for line in f:
@@ -23,7 +25,7 @@ def _build_stop_words(global_frequency, idf_file, threshold=0.60, min_count=2):
     return stop_words
 
 
-def _substitute(text, stop_words):
+def _substitute(text: str, stop_words: [str]) -> str:
     """
     Remove all word in the provided text that are not in stop_words
     """
@@ -36,7 +38,7 @@ def _substitute(text, stop_words):
     return " ".join(filtered_words)
 
 
-def _substitute_and_lemmatise(text, stop_words, stemmer):
+def _substitute_and_lemmatise(text: str, stop_words: [str], stemmer):
     """
     Remove all word in the provided text that are not in stop_words
     """
@@ -54,7 +56,9 @@ def _substitute_and_lemmatise(text, stop_words, stemmer):
     return " ".join(filtered_lemmas)
 
 
-def _process_corpus(input_idf_file, output_xml_file, processing_func):
+def _process_corpus(
+    input_idf_file: str, output_xml_file: str, processing_func
+) -> [str]:
     """
     Generic engine to filter and save a corpus.
     """
@@ -74,7 +78,7 @@ def _process_corpus(input_idf_file, output_xml_file, processing_func):
     return stop_words
 
 
-def generate_filtered_corpus():
+def generate_filtered_corpus() -> [str]:
     """
     Simple filtering, then return stop word.
     """

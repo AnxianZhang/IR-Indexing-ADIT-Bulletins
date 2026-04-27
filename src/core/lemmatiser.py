@@ -7,7 +7,7 @@ import common.constants.file as F
 from common.copus_extractor import extract_unique_words
 
 
-def _create_lemme_with_spacy(token_list):
+def _create_lemme_with_spacy(token_list: [str]) -> (float, int, int):
     """
     Lemmatise words using SpaCy and save the original word with its lemma in a TSV file.
     """
@@ -33,7 +33,7 @@ def _create_lemme_with_spacy(token_list):
     return execution_time, len(unique_lemmas), total_memory_use
 
 
-def _create_stem_with_snowball(token_list, stemmer):
+def _create_stem_with_snowball(token_list: [str], stemmer) -> (float, int, int):
     """
     Stem words using Snowball and save the original word with its stem in a TSV file,
     and also create an inverse table for reconstruction.
@@ -58,7 +58,7 @@ def _create_stem_with_snowball(token_list, stemmer):
     return execution_time, len(unique_stems), total_memory_use
 
 
-def lemmatise(stemmer):
+def lemmatise(stemmer) -> dict[str, any]:
     unique_token = extract_unique_words()
 
     spacy_exec_time, spacy_size, spacy_memory_use = _create_lemme_with_spacy(

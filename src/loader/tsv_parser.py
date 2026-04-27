@@ -19,7 +19,7 @@ class TSVParser:
             "Sub class of StopWordParser should implement process_row method"
         )
 
-    def get_data(self):
+    def get_data(self) -> dict[str, any]:
         """
         Generic algorithme to retrieve TSV data and then parse the data
         :return: parsed data
