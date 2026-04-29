@@ -50,7 +50,7 @@ def process_prefix_search(
             o_utils.generate_bigrams(raw_word), lex_bigrams
         )
 
-        if current_lex_proximity >= threshold.PROXIMITY:
+        if current_lex_proximity > threshold.PROXIMITY:
             candidates.append((lex_word, current_lex_proximity))
 
     return candidates

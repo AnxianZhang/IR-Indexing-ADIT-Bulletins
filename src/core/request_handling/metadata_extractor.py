@@ -22,17 +22,12 @@ def _extract_image_filter(text: str) -> tuple[str, any]:
     return text, has_image
 
 
-def _extract_title_filter(text: str) -> tuple[str, bool]:
+def _extract_title_filter(text: str, pattern: str) -> tuple[str, bool]:
     """
     Search if the segmented data contains 'title' or not.
     """
 
     title_only = False
-
-    pattern = (
-        r"(?i)titre\s+(?:contient|évoque)"
-        r"(?:\s+le\s+(?:mot|terme)(?:\s+de)?)?|dans\s+le\s+titre"
-    )
 
     if re.search(pattern, text):
         title_only = True
@@ -108,7 +103,7 @@ def _extract_temporal_constraints(text: str) -> tuple[str, any, any]:
 
     # Fixed date, no range
     fixed_date_pattern = (
-        r"(?i)(?:en|année|du|au\s+mois\s+de|"
+        r"(?i)(?:en|année|de|du|(?:au|du)?\s*mois\s+de|"
         r"(?:dat[ée]s|datent)\s+du|publiés\s+en)\s+(?:le\s+)?" + date_regex
     )
     fixed_date_match = re.search(fixed_date_pattern, text)
@@ -126,7 +121,16 @@ def extract_metadata(structured_data: dict[str, any], query: str) -> str:
     """
 
     query, structured_data["has_image"] = _extract_image_filter(query)
-    query, structured_data["title_only"] = _extract_title_filter(query)
+    query, structured_data["has_title"] = _extract_title_filter(
+        query,
+        (
+            r"(?i)titre\s+(?:contient|évoque)"
+            r"(?:\s+le\s+(?:mot|terme)(?:\s+de)?)?|dans\s+le\s+titre"
+        ),
+    )
+    query, structured_data["has_bulletin"] = _extract_title_filter(
+        query, r"(?i)bulletins?"
+    )
     query, structured_data["topics"] = _extract_topics(query)
     query, structured_data["date_min"], structured_data["date_max"] = (
         _extract_temporal_constraints(query)
