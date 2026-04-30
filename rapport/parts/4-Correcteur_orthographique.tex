@@ -5,13 +5,13 @@ est \texttt{process\_query()} dans le fichier \texttt{correction.py}.
 
 
 \section{Etapes de mise en place du correcteur}\label{sec:etapes-de-mise-en-place-du-correcteur}
-Le développement respecte les consignes de l'énoncé du TD, soit :
-\begin{enumerate}
-    \item \textbf{saisie :} récupération de la requête utilisateur via l'stdin
-    \item \textbf{prétraitement :} tokenisation et lemmatisation de la requête, en filtrant via l'anti-dictionnaire
-    \item \textbf{analyse et correction :} identification des termes, application d'une recherche par préfixe et
-    distance de Levenshtein pour la correction des fautes de frappe.
-\end{enumerate}
+Le développement respecte les consignes de l'énoncé du TD, soit: la \textbf{récupération de la requête} utilisateur via
+l'stdin.
+Puis  \textbf{tokenisation et lemmatisation} de la requête, en filtrant via l'anti-dictionnaire.
+Enfin l'\textbf{identification des termes}, recherche par préfixe et correction des fautes via la distance de
+Levenshtein.
+Les seuils retenus, pour la recherche par préfix, sont:\texttt{min = 3}, \texttt{max = 4} et \texttt{proximité > 75\%},
+afin d’éviter des résultats trop larges tout en détectant des termes du lexique proches avec une légère marge d’erreur.
 
 
 \section{Une faille dans la recherche par préfixe}\label{sec:une-faille-dans-la-recherche-par-prefix}
