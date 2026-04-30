@@ -1,7 +1,47 @@
 ﻿\chapter{Les bonnes pratiques}\label{ch:les-bonnes-pratiques-employees}
+Dans tout projet, il est essentiel de s'assurer que l'utilisation des outils soit effectuée correctement et de manière appropriée.
+C'est pourquoi nous avons mis en place, dès le début, certaines bonnes pratiques qui nous ont accompagnés tout au
+long de ce projet. \\
 
+Si vous souhaitez obtenir davantage d’informations concernant la structure du projet ou les fichiers générés, nous vous invitons à consulter le \textbf{README.md} du projet.
 
 \section{Processus de développement}\label{sec:processus-de-developpement}
 
+Quatre types de branches ont été mis en place :
+
+\begin{itemize}
+    \item \textbf{main} : cette branche contient le code stable issue de la branche \textbf{dev}.
+    Elle est utilisée pour créer les releases.
+    Peu de changements y sont attendus.
+    \item \textbf{dev} : branche de développement principale.
+    C'est sur celle-ci que débutent les nouveaux développements (création des branches
+    \textbf{feature/...}) et l'intégration de celles-ci.
+    \item \textbf{feature/...} : les fonctionnalités indépendantes sont développées sur des branches dédiées afin de permettre un avancement parallèle, et sans impacter les autres développements.
+    \item \textbf{fix/...} : lorsqu'un problème ou un bug est détecté sur la branche \textbf{dev}, ou plus critique
+    encore sur \textbf{main}, une branche de type \textbf{fix} est créée afin de corriger l'anomalie. \\
+\end{itemize}
+
+Lorsqu'un développement est terminé, nous effectuons généralement une \textbf{pull request} afin que l'autre personne
+puisse relire le travail et, commenter le code si besoin.
+Une fois validée, elle est merge (fusionné) dans la branche \textbf{dev}.
 
 \section{Code sources \& programme}\label{sec:code-sources-&-programme}
+Comme tout langage de programmation, Python possède ses propres outils, conventions et bonnes pratiques permettant de structurer et maintenir un code propre et lisible.
+
+\subsection{Bibliothèques}\label{subsec:bibliotheques}
+Deux outils sont utilisés afin de garantir une bonne qualité de code.
+\begin{itemize}
+    \item \textbf{black} : formate automatiquement le code avec une indentation normalisée.
+    \item \textbf{pylint} : analyse le code pour détecter les erreurs, mauvaises pratiques, améliorer sa
+    lisibilité.
+\end{itemize}
+
+\subsection{Conventions}\label{subsec:conventions}
+Des conventions doivent également être respectées lors du développement, notamment :
+\begin{itemize}
+    \item utiliser le \textbf{snake\_case} pour les noms de variables et fonctions.
+    \item masquer les fonctions internes non destinées à être exposées en ajoutant un \textbf{"\_"} devant leur nom.
+    \item limiter les éléments exportés d'un module à l'aide d'un fichier \texttt{\_\_init\_\_.py}
+    \item documenter chaque fonction ainsi que le rôle de chaque fichier.
+    \item utilisation de l'anglais dans l'ensemble du projet.
+\end{itemize}
