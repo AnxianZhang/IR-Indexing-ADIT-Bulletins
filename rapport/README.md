@@ -61,10 +61,10 @@
 ```latex
 \begin{figure}[ht]
     \centering
-    \includegraphics{assets/UTC.eps}
+    \includegraphics{assets/...}
     \caption{this is the description of the figure}
-    
-    % label is used to reference the img in another location    
+
+    % label is used to reference the img in another location
     \label{fig:label-figure}
 \end{figure}
 

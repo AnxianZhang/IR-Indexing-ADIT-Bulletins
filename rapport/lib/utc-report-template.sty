@@ -50,23 +50,23 @@
         \setlength{\headheight}{27pt}
         \fancyfoot[C]{\thepage}
         \fancyhead[L]{\leftmark{}\vspace{0.1cm}}
-        \fancyhead[R]{\includegraphics[height=22pt]{assets/UTC.eps}}
-    
-    
+        \fancyhead[R]{\includegraphics[height=22pt]{assets/UTC-eps-converted-to}}
+
+
 
         \let\oldheadrule\headrule% Copy \headrule into \oldheadrule
         \renewcommand{\headrule}{\color{jauneUTC}\oldheadrule}% Add colour to \headrule
         \renewcommand{\headrulewidth}{2pt}
-        
+
         % Rename table of contents
         \addto\captionsfrench{\renewcommand{\contentsname}{Sommaire}}
     }
 
     \fancypagestyle{plain}{
         \fancyhf{}
-        \fancyhead[C]{\includegraphics[height=22pt]{assets/UTC.eps}}
+        \fancyhead[C]{\includegraphics[height=22pt]{assets/UTC-eps-converted-to}}
         \fancyfoot[C]{\thepage}
- 
+
     }
 
 \pagestyle{UTC}
@@ -75,7 +75,7 @@
 \usepackage{titlesec}
 %def chapter
     \titleformat{\chapter}[display]
-        {\centering \normalfont\huge\bfseries}{Partie\ \thechapter} {0pt}{\huge}  
+        {\centering \normalfont\huge\bfseries}{Partie\ \thechapter} {0pt}{\huge}
         \titlespacing*{\chapter}{20pt}{-25pt}{20pt}
 
 %def chapter paragraph
