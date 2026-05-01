@@ -1,5 +1,6 @@
 [MASTER]
 init-hook='import sys; sys.path.append("src")'
+ignore=requirements.txt
 
 [MESSAGES CONTROL]
 # Disable overly strict alerts
