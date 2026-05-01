@@ -1,0 +1,4 @@
+﻿rapport/assets/* linguist-vendored
+*.pdf linguist-vendored
+*.jpg linguist-vendored
+*.png linguist-vendored
