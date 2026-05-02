@@ -1,1 +1,16 @@
-﻿\chapter{I'm a chapper THAT SHOULD BE CHANGED}\label{ch:i'm-a-chapper-that-should-be-changed}
+﻿\chapter{Traitement des requêtes}\label{ch:traitement-des-requetes}
+L'objectif de cette dernière étape (TD5) est de concevoir l'interface de compréhension entre l'utilisateur humain et notre système d'indexation. En situation réelle, un utilisateur formule rarement ses requêtes sous forme de mots-clés isolés et racinisés ; il utilise le langage naturel, intégrant du bruit conversationnel, des contraintes temporelles complexes et des filtres spécifiques. Le défi technique est de transformer cette chaîne de caractères non structurée en une représentation informatique stricte (un dictionnaire Python) interrogeable par le moteur. Le code associé a été pensé de manière modulaire et se trouve dans le package \texttt{request\_handling}.
+
+\section{Extraction des métadonnées}\label{sec:extraction-des-metadonnees}
+Avant de tokéniser la phrase, le système doit identifier et extraire les motifs complexes qui s'étendent sur plusieurs mots. Cette étape, gérée par le module \texttt{metadata\_extractor.py}, utilise des expressions régulières (Regex) avancées pour isoler ces filtres et les retirer de la chaîne principale. Elle peuple le dictionnaire de recherche avec :
+\begin{itemize}
+    \item \textbf{Les rubriques spécifiques :} Détection des catégories de l'ADIT (ex : Focus, Horizons Enseignement) en anticipant les fautes de frappe courantes (accents, pluriels).
+    \item \textbf{Les filtres structurels :} Identification des contraintes de présence ("avec image") ou d'absence ("sans image"), ainsi que les restrictions de recherche ciblées uniquement sur les titres.
+    \item \textbf{Les contraintes temporelles :} Gestion d'une grande variété de formats de dates (JJ/MM/AAAA, mois en toutes lettres, années seules) et interprétation logique des intervalles ("entre... et...") ou des limites ("après...", "à partir de...").
+\end{itemize}
+
+\section{Extraction des opérateurs logiques}\label{sec:extraction-des-operateurs}
+Une fois la requête purgée de ses métadonnées, le fichier \texttt{logical\_operator\_extractor.py} intervient pour repérer les relations booléennes (\texttt{AND}, \texttt{OR}, \texttt{NOT}) dictées implicitement ou explicitement par le langage naturel. L'algorithme se base sur un dictionnaire de correspondances (ex: "mais pas" $\rightarrow$ \texttt{NOT}, "ou" $\rightarrow$ \texttt{OR}, "liés à" $\rightarrow$ \texttt{AND}). Pour éviter les conflits de capture (par exemple, capturer le "de" avant "ne parlent pas de"), le programme trie et cherche les expressions par ordre de taille décroissante, mémorisant ainsi la structure logique de la requête.
+
+\section{Traitement et correction des mots-clés}\label{sec:traitement-des-mots-cles}
+La dernière phase du pipeline, effectuée par \texttt{keywords\_extractor.py}, agit sur le résidu de la phrase. Elle procède d'abord à un nettoyage chirurgical en supprimant la ponctuation, les apostrophes isolées et une large liste de "bruit conversationnel" (verbes d'action, pronoms, mots de liaison résiduels). Le texte restant, qui constitue le noyau dur de l'intention de recherche, est ensuite transmis à la classe orientée objet de notre correcteur orthographique (\texttt{RobustSpellChecker} développé au TD4). Les mots y sont tokénisés, comparés à l'index par bi-grammes, corrigés via Levenshtein si nécessaire, puis racinisés. Les termes jugés invalides ou introuvables sont écartés, garantissant une liste de mots-clés propre et pertinente.
