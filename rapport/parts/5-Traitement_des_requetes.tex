@@ -2,7 +2,7 @@
 L'objectif de cette dernière étape (TD5) est de concevoir l'interface de compréhension entre l'utilisateur humain et notre système d'indexation.
 En situation réelle, un utilisateur formule rarement ses requêtes sous forme de mots-clés isolés et racinisés ; il utilise le langage naturel, intégrant du bruit conversationnel, des contraintes temporelles complexes et des filtres spécifiques.
 Le défi technique est de transformer cette chaîne de caractères non structurée en une représentation informatique stricte (un dictionnaire Python) interrogeable par le moteur.
-Le code associé a été pensé de manière modulaire et se trouve dans le package \texttt{request\_handling}.
+Le code associé a été pensé de manière modulaire et se trouve dans le module \texttt{core/request\_handling}.
 
 
 \section{Extraction des métadonnées}\label{sec:extraction-des-metadonnees-p5}
@@ -11,7 +11,9 @@ Cette étape, gérée par le module \texttt{metadata\_extractor.py}, utilise des
 Elle peuple le dictionnaire de recherche avec :
 \begin{itemize}
     \item \textbf{Les rubriques spécifiques :} Détection des catégories de l'ADIT (ex : Focus, Horizons Enseignement) en anticipant les fautes de frappe courantes (accents, pluriels).
-    \item \textbf{Les filtres structurels :} Identification des contraintes de présence ("avec image") ou d'absence ("sans image"), ainsi que les restrictions de recherche ciblées uniquement sur les titres.
+    \item \textbf{Les filtres structurels :} Identification des contraintes de présence ("avec image") ou
+    d'absence ("sans image"), ainsi que les restrictions de recherche ciblées uniquement sur les titres et les
+    bulletins.
     \item \textbf{Les contraintes temporelles :} Gestion d'une grande variété de formats de dates (JJ/MM/AAAA, mois en toutes lettres, années seules) et interprétation logique des intervalles ("entre\ldots et\ldots") ou des limites ("après\ldots", "à partir de\ldots").
 \end{itemize}
 
@@ -23,7 +25,9 @@ L'algorithme se base sur un dictionnaire de correspondances (ex: "mais pas" $\ri
 
 \section{Traitement et correction des mots-clés}\label{sec:traitement-des-mots-cles}
 La dernière phase du pipeline, effectuée par \texttt{keywords\_extractor.py}, agit sur le résidu de la phrase.
-Elle procède d'abord à un nettoyage chirurgical en supprimant la ponctuation, les apostrophes isolées et une large liste de "bruit conversationnel" (verbes d'action, pronoms, mots de liaison résiduels).
-Le texte restant, qui constitue le noyau dur de l'intention de recherche, est ensuite transmis à la classe orientée objet de notre correcteur orthographique (\texttt{RobustSpellChecker} développé au TD4).
-Les mots y sont tokénisés, comparés à l'index par bi-grammes, corrigés via Levenshtein si nécessaire, puis racinisés.
-Les termes jugés invalides ou introuvables sont écartés, garantissant une liste de mots-clés propre et pertinente.
+Elle procède d'abord à un nettoyage chirurgical en supprimant la ponctuation, les apostrophes isolées et une liste de "bruit conversationnel" (verbes d'action, mots de liaison résiduels).
+Le texte restant, qui constitue le noyau dur de l'intention de recherche, est ensuite transmis à la classe orientée
+objet de notre correcteur orthographique (décrit dans la partie 4).\\
+
+Finalement, les étapes décrites en haut sont utilisées dans le fichier \texttt{core.handle\_request.py},
+ayant pour but de traiter les requêtes utilisateurs.

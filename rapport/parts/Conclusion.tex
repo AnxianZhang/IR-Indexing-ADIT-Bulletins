@@ -2,10 +2,21 @@
 \addcontentsline{toc}{chapter}{Conclusion}
 
 \paragraph{Résumé du travail}
-Ce projet nous a permis de construire, étape par étape, les briques fondamentales d'un moteur de recherche documentaire spécialisé. En partant d'un corpus de bulletins électroniques bruts au format HTML, nous avons réussi à extraire et structurer les données en XML. Nous avons ensuite mené une analyse statistique approfondie (distribution de Zipf, pondération TF-IDF) pour constituer un anti-dictionnaire sur mesure. L'application de l'algorithme Snowball a permis de raciniser le vocabulaire, réduisant significativement sa dimensionnalité et optimisant la création de nos fichiers d'index inversés.
+Ce projet nous a permis de construire, étape par étape, les briques fondamentales d'un moteur de recherche documentaire spécialisé.
+En partant d'un corpus de bulletins électroniques bruts au format HTML, nous avons réussi à extraire et structurer les données en XML.
+Nous avons ensuite mené une analyse statistique approfondie (distribution de Zipf, pondération TF-IDF) pour constituer un anti-dictionnaire sur mesure.
+L'application de l'algorithme Snowball a permis de raciniser le vocabulaire, réduisant significativement sa dimensionnalité et optimisant la création de nos fichiers d'index inversés.
 
 \paragraph{Bilan technique}
-Aujourd'hui, notre système est hautement fonctionnel et robuste. Il intègre un correcteur orthographique performant, immunisé contre les erreurs de préfixe grâce à l'approche par N-grammes (bi-grammes) couplée à la distance de Levenshtein. De plus, notre module de traitement du langage naturel est capable de disséquer des requêtes humaines complexes pour en extraire avec précision les métadonnées temporelles, les opérateurs logiques et les mots-clés pertinents. Le pipeline est complet : de la saisie au clavier jusqu'à la génération d'une structure de données prête à interroger les index.
+Aujourd'hui, notre système est hautement fonctionnel et robuste.
+Il intègre un correcteur orthographique performant, immunisé contre les erreurs de préfixe grâce à l'approche par N-grammes (bi-grammes) couplée à la distance de Levenshtein.
+De plus, notre module de traitement du langage naturel est capable de disséquer des requêtes humaines complexes pour en extraire avec précision les métadonnées temporelles, les opérateurs logiques et les mots-clés pertinents.
+Le pipeline est complet : de la saisie au clavier jusqu'à la génération d'une structure de données prête à interroger les index.
+
+L'entrée du programme se trouve dans le fichier \texttt{main.py} à la racine du code source.
 
 \paragraph{Perspectives et évolutions}
-Bien que notre moteur réponde aux exigences initiales, plusieurs pistes d'amélioration peuvent être envisagées pour affiner la pertinence des résultats. L'intégration d'un modèle probabiliste comme BM25, en remplacement de notre approche booléenne stricte, permettrait un meilleur classement des documents. Par ailleurs, la mise en place d'un index de position offrirait la possibilité de traiter des requêtes d'expressions exactes (mots adjacents), augmentant ainsi la précision sémantique de la recherche. Ce projet a été une excellente opportunité de consolider nos compétences en algorithmique du texte et en architecture logicielle sous Python.
+Bien que notre moteur réponde aux exigences initiales, plusieurs pistes d'amélioration peuvent être envisagées pour affiner la pertinence des résultats.
+L'intégration d'un modèle probabiliste comme BM25, en remplacement de notre approche booléenne stricte, permettrait un meilleur classement des documents.
+Par ailleurs, la mise en place d'un index de position offrirait la possibilité de traiter des requêtes d'expressions exactes (mots adjacents), augmentant ainsi la précision sémantique de la recherche.
+Ce projet a été une excellente opportunité de consolider nos compétences en algorithmique du texte et en architecture logicielle sous Python.
