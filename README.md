@@ -11,6 +11,10 @@ pip install -r requirements.txt
 
 ---
 
+# Report
+The written report is available in [/rapport](rapport) directory.
+Two versions are provided: a LaTeX source that you can compile yourself, and a precompiled PDF.
+
 # Output details (`/out`)
 
 The output directory contains the processed data, visualisations, and index files generated during the execution of the
