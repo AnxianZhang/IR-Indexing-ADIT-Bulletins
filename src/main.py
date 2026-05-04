@@ -4,6 +4,7 @@ import core
 import stats
 import loader.xlm_parser as xlmp
 from common import utils
+from common.constants import exit_symbol as ES
 
 stemmer = SnowballStemmer("french")
 
@@ -26,5 +27,17 @@ stats.generate_lemma_statistics(lemma_stats_results)
 
 core.create_all_inverted_index()
 
-user_query = input("Please enter your query: ")
-core.handle_request(stemmer, stop_words, user_query)
+print("===== Tap the letter 'exit', 'Q' or 'Quit' to exit the program =====")
+print("====================================================================")
+while True:
+    user_query = input("Please enter your query: ")
+    trimmed_query = user_query.strip()
+
+    if trimmed_query in ES.EXIT_SYMBOLS:
+        break
+
+    core.handle_request(stemmer, stop_words, user_query)
+    print()
+
+print("======================== Program has ended =========================")
+print("====================================================================")
