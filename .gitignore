@@ -215,10 +215,12 @@ __marimo__/
 # personal
 personnal/
 
+# archive
+*.zip
+
 # rapport
 rapport/assets/UTC-eps-converted-to.pdf
 rapport/parts/*.aux
-rapport/*.zip
 rapport/doc.*
 !rapport/doc.pdf
 !rapport/doc.tex
