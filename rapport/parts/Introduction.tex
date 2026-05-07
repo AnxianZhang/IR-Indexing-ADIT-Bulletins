@@ -1,11 +1,12 @@
 \chapter*{Introduction}
 \addcontentsline{toc}{chapter}{Introduction}
 
+Dans le cadre de notre deuxième année à l'Université de Technologie de Compiègne, au sein de la branche Génie Informatique, ce projet s'inscrit dans la continuité et la mise en pratique des enseignements de l'UV \textit{AI31 : Indexation et recherche d'information}.
+L'objectif final de ce travail est de concevoir et d'implémenter de A à Z un moteur de recherche documentaire complet, robuste et optimisé, capable d'interroger efficacement une base de données d'articles issus des bulletins électroniques de l'ADIT. Le langage de programmation Python a été choisi pour mener à bien cette mission en raison de sa flexibilité et de son écosystème riche pour le traitement du texte.
 
-Dans le cadre de notre deuxième année à l'Université de Technologie de Compiègne, au sein de la branche GI\@,
-ce projet font suite aux enseignements de l'UV \textit{AI31 : Indexation et recherche d'information}.
-L'objectif de ce travail est d'indexer un corpus de documents afin de permettre, par la suite, de réaliser des
-recherches efficaces au sein de celui-ci.
-Le langage de programmation utilisé est le langage Python.
-Afin d'atteindre cet objectif, nous allons effectuer plusieurs étapes.
-Nous présentons d'abord la préparation du corpus, puis ... bon bah il manque la suite .... \gls{la suite exemple}
+Afin d'atteindre cet objectif, notre démarche suit une progression logique divisée en cinq grandes étapes (parties).
+Nous présenterons d'abord la phase de préparation et d'extraction du corpus brut (partie 1), transformant des fichiers HTML non structurés en un format XML rigoureux.
+Nous détaillerons ensuite l'analyse statistique du vocabulaire via les métriques TF et IDF, aboutissant à la création de notre anti-dictionnaire (partie 2).
+La troisième étape abordera la lemmatisation du corpus par l'algorithme Snowball et la génération de nos index inversés (partie 3).
+Nous poursuivrons avec la conception de notre correcteur orthographique, rendu tolérant aux fautes de frappe grâce à l'utilisation combinée de la distance de Levenshtein et des N-grammes (partie 4).
+Enfin, nous conclurons sur le traitement algorithmique des requêtes en langage naturel (partie 5),  interface d'interprétation indispensable pour structurer la demande de l'utilisateur avant l'interrogation du système.
