@@ -9,6 +9,12 @@ You can do that by running this command :
 pip install -r requirements.txt
 ```
 
+### Corpus generation
+The project 'raw data' is provided in the `BULLETINS.7z` archive, located in the project root directory.
+After extracting the archive, the `BULLETINS` directory must be placed at the root of the project.
+
+> This directory is essential, without it, the program wouldn't work.
+
 ---
 
 # Report
