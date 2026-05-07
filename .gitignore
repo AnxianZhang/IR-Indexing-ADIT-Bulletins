@@ -223,4 +223,4 @@ rapport/assets/UTC-eps-converted-to.pdf
 rapport/*.aux
 rapport/doc.*
 !rapport/doc.pdf
-!rapport/doc.tex
+!rapport/report.tex
