@@ -10,11 +10,11 @@ Avant de tokéniser la phrase, le système doit identifier et extraire les motif
 Cette étape, gérée par le module \texttt{metadata\_extractor.py}, utilise des expressions régulières (Regex) avancées pour isoler ces filtres et les retirer de la chaîne principale.
 Elle peuple le dictionnaire de recherche avec :
 \begin{itemize}
-    \item \textbf{Les rubriques spécifiques :} Détection des catégories de l'ADIT (ex : Focus, Horizons Enseignement) en anticipant les fautes de frappe courantes (accents, pluriels).
-    \item \textbf{Les filtres structurels :} Identification des contraintes de présence ("avec image") ou
+    \item \textbf{les rubriques spécifiques :} détection des catégories de l'ADIT (ex : Focus, Horizons Enseignement) en anticipant les fautes de frappe courantes (accents, pluriels).
+    \item \textbf{les filtres structurels :} identification des contraintes de présence ("avec image") ou
     d'absence ("sans image"), ainsi que les restrictions de recherche ciblées uniquement sur les titres et les
     bulletins.
-    \item \textbf{Les contraintes temporelles :} Gestion d'une grande variété de formats de dates (JJ/MM/AAAA, mois en toutes lettres, années seules) et interprétation logique des intervalles ("entre\ldots et\ldots") ou des limites ("après\ldots", "à partir de\ldots").
+    \item \textbf{les contraintes temporelles :} gestion d'une grande variété de formats de dates (mois en toutes lettres, années seules, JJ/MM/AAAA) et interprétation logique des intervalles ("entre\ldots et\ldots") ou des limites ("après\ldots", "à partir de\ldots").
 \end{itemize}
 
 
