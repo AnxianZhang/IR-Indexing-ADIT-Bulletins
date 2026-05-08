@@ -1,8 +1,9 @@
 # Setup
 
-### Dependencies
+### Prerequisites
+The application is built with Python 3.12.3, for compatibility reasons, you must install the same version.
 
-Please install all need library, that are specified in [requirements file](./requirements.txt)
+Then, please install all need library, that are specified in [requirements file](./requirements.txt)
 You can do that by running this command :
 
 ```bash
@@ -14,6 +15,17 @@ The project 'raw data' is provided in the `BULLETINS.7z` archive, located in the
 After extracting the archive, the `BULLETINS` directory must be placed at the root of the project.
 
 > This directory is essential, without it, the program wouldn't work.
+
+# How to use the application
+You can launch the application using the following command:
+```shell
+python src/main.py
+```
+
+### Query
+All query examples are available in the [./assets/user_query.txt](./assets/user_query.txt) file.
+The available queries are intentionally limited, as the corpus only contains the raw data provided in the `BULLETINS` directory).
+Queries outside the scope of this dataset may therefore produce irrelevant or inaccurate results.
 
 ---
 
@@ -64,7 +76,6 @@ Some figures in the /figures directory (specifically the performance and executi
 graphs) may differ from those presented in the final report. This is expected behavior, as performance metrics. Such as
 execution time and memory usage, are hardware-dependent and vary based on the specific CPU and system environment used
 during the calculation.
-
 
 ---
 
