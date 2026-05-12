@@ -1,3 +1,11 @@
+# Description
+This project's aim is to:
+1. Extract relevant data from raw data
+2. Create stop-words based on word frequency
+3. Stem the corpus by using Snowball
+4. Implement an orthography correction
+5. Process user requests by extracting the main content
+
 # Setup
 
 ### Prerequisites
