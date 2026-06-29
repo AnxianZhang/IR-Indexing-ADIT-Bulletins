@@ -6,38 +6,44 @@ import loader.xlm_parser as xlmp
 from common import utils
 from common.constants import exit_symbol as ES
 
-stemmer = SnowballStemmer("french")
 
-utils.create_all_needed_directories()
+def main():
+    stemmer = SnowballStemmer("french")
 
-core.create_corpus()
+    utils.create_all_needed_directories()
 
-corpus_data = xlmp.get_corpus_data()
+    core.create_corpus()
 
-core.segment(corpus_data)
-stop_words = core.generate_filtered_corpus()
+    corpus_data = xlmp.get_corpus_data()
 
-lemma_stats_results = core.lemmatise(stemmer)
+    core.segment(corpus_data)
+    stop_words = core.generate_filtered_corpus()
 
-core.lemmatise_then_segment(corpus_data, stemmer)
-stemmed_stop_words = core.generate_final_lemmatized_corpus(stemmer)
+    lemma_stats_results = core.lemmatise(stemmer)
 
-stats.generate_corpus_statistics()
-stats.generate_lemma_statistics(lemma_stats_results)
+    core.lemmatise_then_segment(corpus_data, stemmer)
+    core.generate_final_lemmatized_corpus(stemmer)
 
-core.create_all_inverted_index()
+    stats.generate_corpus_statistics()
+    stats.generate_lemma_statistics(lemma_stats_results)
 
-print("===== Tap the letter 'exit', 'Q' or 'Quit' to exit the program =====")
-print("====================================================================")
-while True:
-    user_query = input("Please enter your query: ")
-    trimmed_query = user_query.strip()
+    core.create_all_inverted_index()
 
-    if trimmed_query in ES.EXIT_SYMBOLS:
-        break
+    print("===== Tap the letter 'exit', 'Q' or 'Quit' to exit the program =====")
+    print("====================================================================")
+    while True:
+        user_query = input("Please enter your query: ")
+        trimmed_query = user_query.strip()
 
-    core.handle_request(stemmer, stop_words, user_query)
-    print()
+        if trimmed_query in ES.EXIT_SYMBOLS:
+            break
 
-print("======================== Program has ended =========================")
-print("====================================================================")
+        core.handle_request(stemmer, stop_words, user_query)
+        print()
+
+    print("======================== Program has ended =========================")
+    print("====================================================================")
+
+
+if __name__ == "__main__":
+    main()
